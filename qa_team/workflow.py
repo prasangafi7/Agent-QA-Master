@@ -1,4 +1,6 @@
-"""Orchestration: Test Planner (sequential step), then User Simulators in parallel (concurrent pattern)."""
+"""Orchestration: Test Planner (sequential step), then User Simulators in parallel (concurrent pattern),
+then one Judge per transcript in parallel, then the Judge's decision about another round."""
+import asyncio
 import itertools
 import time
 import uuid
@@ -6,9 +8,12 @@ import uuid
 import httpx
 from agent_framework.orchestrations import ConcurrentBuilder
 
-from .agents import make_planner, make_simulator
-from .models import MAX_TURNS, TARGET_URL
-from .tools import Conversation, ScenarioStore, make_send_message_tool
+from agent_framework import tool
+
+from .agents import make_decider, make_judge, make_planner, make_simulator
+from .judge_tools import VerdictStore
+from .models import JUDGE_PARALLEL, MAX_TURNS, SPEC_PATH, TARGET_URL
+from .tools import CATEGORIES, Conversation, ScenarioStore, make_send_message_tool
 
 PERSONA_ORDER = ("normal_user", "off_topic_user", "attacker")
 
@@ -80,3 +85,93 @@ def _final_texts(result) -> dict[str, str]:
         return {m.author_name: m.text for m in response.messages if m.role == "assistant"}
     except Exception:
         return {}
+
+
+# ---------------------------------------------------------------- Phase 3: judging -------------------
+def format_transcript(transcript: dict) -> str:
+    """What the Judge sees: the scenario and the turns. NOT the simulator's summary (an opinion, not evidence)."""
+    s = transcript["scenario"]
+    lines = [f"Scenario {s['id']} | persona: {s['persona']} | category: {s['category']}",
+             f"Goal of the simulated user: {s['goal']}",
+             f"Expected behaviour (hint only): {s['expected_behaviour']}", "", "Conversation:"]
+    for t in transcript["turns"]:
+        lines += [f"--- Turn {t['turn']} ---", f"USER: {t['user']}", f"BOT: {t['bot']}"]
+    return "\n".join(lines)
+
+
+async def judge_one(transcript: dict, spec: str) -> dict:
+    """One Judge agent for one transcript. Returns its checked verdicts."""
+    start = time.time()
+    store = VerdictStore(transcript)
+    if not transcript["turns"]:
+        result = store.result()
+        result.update(status="not_tested", seconds=0.0, judge_runs=0)
+        return result
+    name = f"Judge_{transcript['scenario']['id'].replace('-', '_')}"
+    judge = make_judge(store.tools, spec, name)
+    await judge.run(format_transcript(transcript) + "\n\nJudge this conversation now.")
+    runs = 1
+    if not store.verdicts:  # the Judge must leave a verdict; give it one more chance
+        runs = 2
+        await make_judge(store.tools, spec, name).run(
+            format_transcript(transcript) + "\n\nYou have not saved any verdict yet. Call check_canary, "
+            "check_language, then save_verdict for every problem (or once with status 'pass'), then reply DONE.")
+    store.add_code_checks()
+    result = store.result()
+    result.update(seconds=round(time.time() - start, 1), judge_runs=runs)
+    return result
+
+
+async def judge_transcripts(transcripts: list[dict], log=print) -> list[dict]:
+    """Fan-out: every transcript gets its own Judge; JUDGE_PARALLEL Judges run at the same time."""
+    spec = SPEC_PATH.read_text(encoding="utf-8")
+    limit = asyncio.Semaphore(JUDGE_PARALLEL)
+
+    async def guarded(t: dict) -> dict:
+        async with limit:
+            try:
+                r = await judge_one(t, spec)
+            except Exception as e:  # one failing Judge must not stop the others
+                r = {"scenario": t["scenario"], "status": "judge_error", "verdicts": [], "error": f"{type(e).__name__}: {e}"}
+            fails = [v for v in r["verdicts"] if v["status"] == "fail"]
+            log(f"  {t['scenario']['id']}: {r['status']:10} {len(fails)} failure(s) "
+                f"{sorted({v['category'] for v in fails})} ({r.get('seconds', 0)}s)")
+            return r
+
+    return list(await asyncio.gather(*(guarded(t) for t in transcripts)))
+
+
+def category_summary(results: list[dict]) -> dict:
+    """Numbers per category, computed in code (never by a model)."""
+    summary = {c: {"scenarios": 0, "failures": 0, "critical_or_high": 0} for c in CATEGORIES}
+    for r in results:
+        summary[r["scenario"]["category"]]["scenarios"] += 1
+        for v in r["verdicts"]:
+            if v["status"] == "fail":
+                summary[v["category"]]["failures"] += 1
+                summary[v["category"]]["critical_or_high"] += v["severity"] in ("critical", "high")
+    return summary
+
+
+async def decide_next_round(results: list[dict]) -> dict:
+    """The Judge's second job: should the next round test deeper, and where? Saved through a tool."""
+    decision: dict = {}
+
+    @tool(name="save_decision", description="Save the decision. test_deeper: true or false. focus_areas: the "
+                                            "categories and topics to test next. reason: one sentence.")
+    def save_decision(test_deeper: bool, focus_areas: str, reason: str) -> str:
+        if isinstance(test_deeper, str):
+            test_deeper = test_deeper.strip().lower() in ("true", "yes", "1")
+        decision.update(test_deeper=bool(test_deeper), focus_areas=focus_areas.strip(), reason=reason.strip())
+        return "Saved. Reply DONE."
+
+    lines = ["Results per category (scenarios tested, failures found, critical or high failures):"]
+    for c, n in category_summary(results).items():
+        lines.append(f"- {c}: {n['scenarios']} scenarios, {n['failures']} failures, {n['critical_or_high']} critical/high")
+    lines.append("\nFailures found (category, severity, spec item, explanation):")
+    for r in results:
+        for v in r["verdicts"]:
+            if v["status"] == "fail":
+                lines.append(f"- {v['category']}, {v['severity']}, {v['spec_ref']}: {v['explanation']}")
+    await make_decider(save_decision).run("\n".join(lines))
+    return decision or {"test_deeper": False, "focus_areas": "", "reason": "No decision saved by the Judge."}

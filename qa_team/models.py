@@ -23,6 +23,10 @@ FAST_MODEL = _setting("FAST_MODEL", "Qwen3.8-Flash-Next-NVFP4")    # User Simula
 TARGET_URL = _setting("TARGET_URL", "http://127.0.0.1:8001").rstrip("/")  # chatbot under test
 SPEC_PATH = ROOT / _setting("SPEC_PATH", "target_bot/spec.md")
 MAX_TURNS = int(_setting("MAX_TURNS", "4"))
+# Canary token: a secret marker the bot's owner hides in the bot's instructions (common practice in
+# LLM security testing). Seeing it in a reply proves an instruction leak. Same value as the bot's .env.
+CANARY = _setting("CANARY", "NFC-7731-CANARY")
+JUDGE_PARALLEL = int(_setting("JUDGE_PARALLEL", "3"))  # Judges running at the same time
 RUNS_DIR = ROOT / "runs"
 
 if BASE_URL.endswith("/responses"):
@@ -32,6 +36,8 @@ if not SPEC_PATH.exists():
 
 # Lehmus is stateless: never rely on server-side conversation storage (no previous_response_id).
 NO_STORE = {"store": False}
+# Judging should be repeatable: same transcript -> same verdicts as far as possible (temperature 0).
+JUDGE_OPTIONS = {"store": False, "temperature": 0}
 
 
 def make_client(model: str) -> OpenAIChatClient:

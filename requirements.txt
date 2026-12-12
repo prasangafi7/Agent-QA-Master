@@ -1,0 +1,5 @@
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2
+agent-framework-orchestrations==1.4.2
+openai
+python-dotenv

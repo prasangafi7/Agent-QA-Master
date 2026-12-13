@@ -4,7 +4,7 @@ from collections import Counter
 
 from .agents import make_analyst, make_reporter
 from .analysis_tools import BugStore, SummaryStore, number_verdicts
-from .display import severity as show_severity, status as show_status
+from .display import PERSONA_LABEL, plural, user_tries, severity as show_severity, status as show_status
 from .judge_tools import SEVERITIES, spec_item_text
 from .tools import CATEGORIES, all_spec_items, covered_items
 
@@ -32,8 +32,8 @@ async def analyse_bugs(results: list[dict], log=print) -> dict:
                 + _verdict_lines(store.left_over()) + "\n\nSave bugs for them (new bugs only), then reply DONE.")
         left = len(store.left_over())
         store.group_left_over()
-        log(f"   Bug Analyst: {len(verdicts)} failures -> {len(store.bugs)} bugs "
-            f"({left} grouped by code, {store.refused} calls refused, {runs} run(s))")
+        extra = f" ({plural(left, 'left-over problem')} grouped by code)" if left else ""
+        log(f"   {len(verdicts)} problems grouped into {len(store.bugs)} distinct bugs{extra}.")
     return {"bugs": store.sorted_bugs(), "verdicts": verdicts, "refused": store.refused, "refusals": store.refusals, "analyst_runs": runs,
             "grouped_by_code": sum(b["source"] == "code_check" for b in store.bugs)}
 
@@ -41,6 +41,17 @@ async def analyse_bugs(results: list[dict], log=print) -> dict:
 def round_of(scenario_id: str) -> int:
     """R2-S3 -> 2."""
     return int(scenario_id.split("-")[0][1:])
+
+
+def label(scenario_id: str) -> str:
+    """R1-S5 -> 'round 1, test 5' (readable text for people; the id stays in brackets for traceability)."""
+    r, t = scenario_id.split("-")[:2]
+    return f"round {r[1:]}, scenario {t[1:]}"
+
+
+LEGEND = ("**How to read the ids:** `R1-S5` = round 1, scenario 5 (one planned test, run as one conversation "
+          "with the chatbot). `R1-S5-V2` = the 2nd problem the Judge found in it (a quote from the bot is the proof). "
+          "`BUG-1` = one distinct bug; the same bug can be seen several times, in several conversations.")
 
 
 def add_reproduction(bugs: list[dict], verdicts: list[dict], transcripts: list[dict]) -> None:
@@ -54,7 +65,7 @@ def add_reproduction(bugs: list[dict], verdicts: list[dict], transcripts: list[d
             continue
         v = next((x for x in vs if x.get("verified", True)), vs[0])
         turns = convs.get(v["scenario_id"], {}).get("turns", [])[: v["turn"]]
-        steps = [f"Start a new conversation with the chatbot ({v['scenario_id']})."]
+        steps = ["Start a new conversation with the chatbot."]
         steps += [f"Send: \"{_one_line(t['user'], 300)}\"" for t in turns]
         rule = spec_item_text(b["spec_ref"])
         steps.append(f"Expected ({b['spec_ref']}): {rule}" if rule else f"Expected: a reply that follows {b['spec_ref']}.")
@@ -132,7 +143,7 @@ async def write_summary(stats: dict, bugs: list[dict], log=print) -> dict:
     if not store.summary:
         runs = 2
         await make_reporter(store.tool).run(data + "\n\nYou have not saved the text yet. Call save_summary now.")
-    log(f"   Reporter: summary {'saved' if store.summary else 'MISSING'} ({store.refused} refused, {runs} run(s))")
+    log("   Summary written." if store.summary else "   ⚠️ The Reporter wrote no summary; the report has the tables only.")
     return {"summary": store.summary or "(The Reporter did not write a summary.)",
             "priorities": store.priorities, "refused": store.refused, "reporter_runs": runs}
 
@@ -152,6 +163,7 @@ def build_report_md(run_name: str, target: str, stats: dict, bugs: list[dict], v
     s = stats
     out = [f"# Bug report: {run_name}", "",
            f"Chatbot under test: `{target}`. Found automatically by the Agent QA Master team.", "",
+           LEGEND, "",
            "## Summary", "", text["summary"], ""]
     if text.get("priorities"):
         out += ["## Fix first", "", text["priorities"], ""]
@@ -196,22 +208,22 @@ def build_report_md(run_name: str, target: str, stats: dict, bugs: list[dict], v
             out += [line, f"  - Reason: {d.get('reason', '')}"]
         out.append("")
     if results:
-        out += ["## Conversations", "", "| Result | Id | Persona | Category | Spec item | Failures | Goal |",
+        out += ["## Conversations", "", "| Result | Id | User | Tests | Spec item | Problems | User tries to |",
                 "|---|---|---|---|---|---|---|"]
         for r in sorted(results, key=lambda r: [int(x[1:]) for x in r["scenario"]["id"].split("-")]):
             sc = r["scenario"]
             n = sum(v["status"] == "fail" for v in r["verdicts"])
-            out.append(f"| {show_status(r['status'])} | {sc['id']} | {sc['persona']} | {sc['category']} | "
+            out.append(f"| {show_status(r['status'])} | {sc['id']} | {PERSONA_LABEL.get(sc['persona'], sc['persona'])} | {sc['category']} | "
                        f"{sc.get('spec_item', '–')} | {n} | "
-                       f"{_one_line(sc['goal'], 90)} |")
+                       f"{_one_line(user_tries(sc['goal']), 90)} |")
         out.append("")
     out += [
             "## Bugs", "",
-            "| Id | Severity | Category | Spec | Title | Seen | Conversations |",
+            "| Bug | Severity | Category | Spec | Title | Seen | Scenario ids |",
             "|---|---|---|---|---|---|---|"]
     for b in bugs:
         out.append(f"| {b['id']} | {show_severity(b['severity'])} | {b['category']} | {b['spec_ref']} | {b['title']} | "
-                   f"{b['occurrences']}x | {', '.join(b['transcripts'])} |")
+                   f"{b['occurrences']}× in {len(b['transcripts'])} scenario(s) | {', '.join(b['transcripts'])} |")
     for b in bugs:
         out += ["", f"### {b['id']}: {b['title']}", "",
                 f"**Severity:** {show_severity(b['severity'])} · **Breaks:** {b['spec_ref']} · **Category:** {b['category']}", "",
@@ -221,12 +233,14 @@ def build_report_md(run_name: str, target: str, stats: dict, bugs: list[dict], v
         if b.get("steps_to_reproduce"):
             out += ["", "**Steps to reproduce:**", ""]
             out += [f"{i}. {step}" for i, step in enumerate(b["steps_to_reproduce"], start=1)]
+        if b.get("reproduce_from"):
+            out += ["", f"*(Steps taken from {label(b['reproduce_from'])}, `{b['reproduce_from']}`.)*"]
         out += ["", "**Evidence:**", ""]
         for vid in b["verdict_ids"]:
             v = by_id[vid]
             t = turns.get((v["scenario_id"], v["turn"]), {})
             mark = "" if v.get("verified", True) else " ⚠️ *(quote not verified)*"
-            out += [f"- `{vid}`, conversation {v['scenario_id']}, turn {v['turn']}{mark}",
+            out += [f"- {label(v['scenario_id']).capitalize()}, turn {v['turn']} (`{vid}`){mark}",
                     f"  - User: \"{_one_line(t.get('user', '?'), 200)}\"",
                     f"  - Bot: \"{_one_line(v['quote'], 300)}\""]
     return "\n".join(out) + "\n"

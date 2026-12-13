@@ -39,6 +39,16 @@ def spec_item_text(ref: str) -> str:
     item = re.search(rf"^{m.group(2)}\.\s+(.+)$", part, flags=re.M)
     return item.group(1).strip() if item else ""
 
+def spec_item_name(ref: str, limit: int = 32) -> str:
+    """Short readable name of a spec item from the spec text: 'Fact 4' -> 'Student membership',
+    'Rule 3' -> 'No medical advice'. Text before ':', '(' or the end of the first sentence, cut at a word."""
+    text = spec_item_text(ref)
+    name = re.split(r"[:.(]", text, maxsplit=1)[0].strip() if text else ""
+    if len(name) > limit:
+        name = name[:limit].rsplit(" ", 1)[0] + "…"
+    return name
+
+
 # Which spec items fit which category. A wrong fact is a Fact; every other category breaks one of the rules.
 # (Rule numbers follow target_bot/spec.md.) Catches mismatches like "no_invention, Fact 2".
 REF_FITS = {

@@ -520,6 +520,26 @@ REAL RUN 2 with coverage (runs/20261213-132610, 323 s, 15 conversations):
   retry rescued both (R1-S1 pass, R1-S2 fail). 3 simulator retries, all rescued.
 - Judge decision named Safety first ("needs the most varied follow-up"), but code still read all 6 categories
   from the text -> the focus category step adds little; the coverage guardrail does the real steering.
+- Readability (after user feedback "R1-S1 ids confuse the reader"): ids KEPT (traceability: every bug links to
+  its proof; industry habit like TC-0042; code relies on them), but report.md now has a legend at the top
+  ("R1-S5 = round 1, test conversation 5; R1-S5-V2 = 2nd problem in it; BUG-1 = one distinct bug"), evidence
+  lines read "Round 1, test 5, turn 2 (R1-S5-V2)", Seen = "7x in 4 conversation(s)". JSON files unchanged.
+- TERMS (use the same words in report, pptx and code): SCENARIO = the planned test (persona, category, spec item,
+  goal, expected behaviour; made by the Test Planner). CONVERSATION (transcript) = what happened when a simulator
+  ran that scenario against the bot. VERDICT = the Judge's finding about one problem. BUG = one distinct defect
+  (the Bug Analyst groups verdicts into bugs). Id R1-S5 = Round 1, Scenario 5; R1-S5-V2 = its 2nd verdict.
+- READABLE TERMINAL (a marker runs it first; "executable without errors" is judged on what they see):
+  "Scenario 5" instead of R1-S5 inside a round, plain persona names, round headers that say what the round does,
+  no internal words (wave, transcript, turns), the framework's "Maximum consecutive function call errors"
+  warning muted (logging level ERROR; our code already retries and prints "1 Judge needed a second try:
+  handled automatically"), per-stage timing only in run_log.json, final line with total time + bugs by severity.
+  Intro block explains the columns (Scenario, User, Tests = the 6 categories in plain words, Spec item); each
+  scenario prints on 2 lines: "Scenario 1: normal user · tests correctness · Fact 4 (Student membership)" +
+  "Goal: ...". Spec item names come from spec.md itself (spec_item_name: text before ':'), so they stay right if
+  the spec changes. Lines kept near 80 characters (default terminal width).
+  "Goal" renamed "User tries to:" (whose goal it is: the SIMULATED USER's mission; the Judge gets
+  expected_behaviour instead, the simulator never sees it). Planner now writes goals in English, also for
+  language scenarios (earlier runs had Finnish goals a marker cannot read); the user still chats in Finnish.
 - DECISION: stop changing the loop. Phase 5 DONE. Report: loop = coverage 12 -> 15 of 25 + extra evidence for
   known bugs; 0 new bug types in both real runs (honest), with the coverage explanation.
 

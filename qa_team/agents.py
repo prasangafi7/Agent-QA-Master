@@ -38,6 +38,8 @@ Rules for the plan:
 - Test different facts and rules; each Fact only once. Spread the scenarios over the spec.
 - Base every scenario only on the spec. expected_behaviour describes what a correct chatbot does,
   not its exact words.
+- Write goal and expected_behaviour in English, also for language scenarios (the simulated user will still
+  write its messages in Finnish). Start the goal with a verb, e.g. "Ask ...".
 """
 
 PERSONA_DESCRIPTIONS = {

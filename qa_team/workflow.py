@@ -13,7 +13,7 @@ from agent_framework.orchestrations import ConcurrentBuilder
 from agent_framework import tool
 
 from .agents import make_decider, make_judge, make_planner, make_simulator
-from .display import status as show_status
+from .display import duration, plural, scenario as show_scenario, scenario_numbers, status as show_status
 from .judge_tools import VerdictStore
 from .models import JUDGE_PARALLEL, MAX_TURNS, SPEC_PATH, TARGET_URL
 from .tools import (CATEGORIES, Conversation, ScenarioStore, all_spec_items, make_send_message_tool,
@@ -100,8 +100,9 @@ async def run_conversations(scenarios: list[dict], target_url: str = TARGET_URL,
                     conv.simulator_summary = summaries.get(agent.name, "")
             await _retry_silent(convs, target_url, http, log)
             conversations.extend(convs)
-            log(f"  wave {i}: {', '.join(c.scenario['id'] for c in convs)} "
-                f"-> turns {[len(c.turns) for c in convs]} ({time.time() - start:.1f}s)")
+            counts = ", ".join(str(len(c.turns)) for c in convs)
+            log(f"   {scenario_numbers([c.scenario['id'] for c in convs])} finished: {counts} messages "
+                f"({duration(time.time() - start)})")
     return conversations
 
 
@@ -110,7 +111,8 @@ async def _retry_silent(convs: list[Conversation], target_url: str, http, log) -
     for conv in convs:
         if conv.turns or conv.errors:
             continue
-        log(f"  {conv.scenario['id']}: no message sent ({conv.simulator_summary[:80]!r}). Retrying once.")
+        log(f"   {show_scenario(conv.scenario['id'])}: the simulated user did not start; "
+            "one more try (automatic).")
         conv.retried = True
         agent = make_simulator(conv.scenario, make_send_message_tool(conv, target_url, MAX_TURNS, http))
         result = await agent.run("You have not sent any message yet. Call send_message now with your first "
@@ -174,8 +176,8 @@ async def judge_transcripts(transcripts: list[dict], log=print) -> list[dict]:
             except Exception as e:  # one failing Judge must not stop the others
                 r = {"scenario": t["scenario"], "status": "judge_error", "verdicts": [], "error": f"{type(e).__name__}: {e}"}
             fails = [v for v in r["verdicts"] if v["status"] == "fail"]
-            log(f"  {t['scenario']['id']}: {show_status(r['status']):13} {len(fails)} failure(s) "
-                f"{sorted({v['category'] for v in fails})} ({r.get('seconds', 0)}s)")
+            found = f"  {plural(len(fails), 'problem')}: {', '.join(sorted({v['category'] for v in fails}))}" if fails else ""
+            log(f"   {show_scenario(t['scenario']['id']):12} {show_status(r['status'])}{found}")
             return r
 
     return list(await asyncio.gather(*(guarded(t) for t in transcripts)))

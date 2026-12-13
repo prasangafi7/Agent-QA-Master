@@ -175,9 +175,38 @@ python main.py --scenarios-from runs/<run>          # repeat the same round-1 sc
 
 (`python main.py` is the same as `python -m qa_team.main`.)
 
-A check before the run tells you if the VPN, the API key or the chatbot is missing. Results are saved in
-`runs/<time>/`: `report.md`, `bugs.json`, `verdicts.json`, `transcripts.json`, `scenarios.json`,
-`decisions.json`, `run_log.json`.
+A check before the run tells you if the VPN, the API key or the chatbot is missing.
+
+### After the run: where is the report?
+
+The terminal shows the bugs in short form. **The full bug report is a file.** The last line of the run tells you
+where it is, for example:
+
+```
+✅ Finished in 4 min 33 s: 6 bugs found (🔴 2 critical · 🟠 1 high · 🟡 3 medium · 🔵 0 low).
+Full bug report with proof and steps to reproduce: runs/20261213-194201/report.md
+```
+
+Open it:
+
+```bash
+open runs/20261213-194201/report.md     # macOS (use the folder name from your own run)
+code runs/20261213-194201/report.md     # VS Code; then Cmd+Shift+V (Ctrl+Shift+V) for the formatted preview
+```
+
+Every run gets its own folder `runs/<date>-<time>/`:
+
+| File | What is in it |
+|---|---|
+| **`report.md`** | **The bug report: read this.** Summary, pass rate per category, spec coverage, every bug with severity, suggested fix, steps to reproduce and the evidence (exact quotes). |
+| `bugs.json` | The same bugs as data, for other tools. |
+| `transcripts.json` | Every conversation, message by message. |
+| `verdicts.json` | Every problem the Judges found, with its quote. |
+| `scenarios.json` | The scenarios the Test Planner wrote. |
+| `decisions.json` | The Judge's "test deeper?" decisions and reasons. |
+| `run_log.json` | Timing, number of agent runs and tool calls per agent. |
+
+To see the conversations in the terminal: `python -m qa_team.show_transcripts runs/<date>-<time>`.
 
 ## Evaluation
 
@@ -274,3 +303,6 @@ Developer helpers, kept to show how the system was built step by step (not neede
 
 Prasanga Madushan, MSc student, University of Oulu. Independent project: no third-party code, prompts, data or names.
 
+## License
+
+[MIT](LICENSE)

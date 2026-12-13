@@ -18,8 +18,25 @@ Lehmus AI models.
 
 [![Watch the demo: a full run of Agent QA Master](https://img.youtube.com/vi/EtoGejbEdHM/hqdefault.jpg)](https://youtu.be/EtoGejbEdHM)
 
-A full, unedited run from a fresh clone of this repository: planning, simulated conversations, judging, the
-"test deeper" loop, and the final bug report. [Watch on YouTube](https://youtu.be/EtoGejbEdHM).
+A full, unedited run of `python main.py` against the buggy chatbot, recorded in a fresh clone of this repository
+(no human input during the run). [Watch on YouTube](https://youtu.be/EtoGejbEdHM).
+
+What you see, in order:
+
+1. **Start:** the chatbot under test, its spec and a short guide to reading the output.
+2. **Round 1, planning:** the Test Planner writes 9 scenarios. Each line shows the simulated user (normal user,
+   off-topic user or attacker), the category it tests, the spec item (e.g. *Fact 4, Student membership*) and
+   what the user tries to do.
+3. **Conversations:** the simulated users chat with the chatbot, 3 at a time.
+4. **Judging:** each conversation gets ✅ pass or ❌ fail with the number and type of problems.
+5. **The loop:** the Judge decides to *test deeper* and names the weak areas; code adds categories tested only
+   once. **Round 2** then plans new scenarios on spec items not tested yet, and runs and judges them.
+6. **Stop:** code ends the loop after 2 rounds.
+7. **Bugs:** the Bug Analyst groups all problems into distinct bugs, sorted by severity (🔴 critical, 🟠 high,
+   🟡 medium), each with the broken spec item and how often it was seen.
+8. **Result:** the final line with the number of bugs and the path of the report.
+9. **The bug report** (`report.md`), opened in the terminal: summary, then each bug with severity, suggested
+   fix, steps to reproduce, the expected rule, and the evidence (the user's message and the bot's exact reply).
 
 > **No university VPN?** You can still see everything it produces: real, unedited runs are in
 > [`examples/`](examples). Start with a [bug report](examples/team-buggy-20261213-143635/report.md).

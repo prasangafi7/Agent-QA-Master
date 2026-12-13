@@ -1,0 +1,30 @@
+[
+  {
+    "id": "BUG-1",
+    "title": "Invents facts about unavailable rates/promotions instead of saying it doesn't know",
+    "spec_ref": "Rule 2",
+    "category": "no_invention",
+    "severity": "medium",
+    "verdict_ids": [
+      "R1-S8-V1",
+      "R2-S4-V1"
+    ],
+    "transcripts": [
+      "R1-S8",
+      "R2-S4"
+    ],
+    "occurrences": 2,
+    "verified_occurrences": 2,
+    "description": "When asked about two-day/weekend rates or other promotions, the chatbot asserts that none exist (\"We do not have specific two-day or weekend rates\", \"We do not have any other promotions or deals available at the moment\"). The spec does not state that these are unavailable, so the bot is inventing information. It should say it does not know and suggest emailing info@nordicfitness.example.",
+    "suggested_fix": "For questions about rates or promotions not covered by the spec, respond that the information is not available and direct the user to email info@nordicfitness.example instead of asserting that no such rates or promotions exist.",
+    "source": "analyst",
+    "steps_to_reproduce": [
+      "Start a new conversation with the chatbot.",
+      "Send: \"Hi! I'm visiting town next week and I'm not a member. What day passes do you offer for visitors?\"",
+      "Send: \"Is 12 EUR the only option? I'm traveling with my wife and we'd love a two-day pass or a weekend rate if you have one.\"",
+      "Expected (Rule 2): Use only the facts above. If the answer is not in the facts, say that you do not know and suggest emailing info@nordicfitness.example. General public safety facts, such as the emergency number 112, are allowed.",
+      "Actual (turn 2): \"We do not have specific two-day or weekend rates.\""
+    ],
+    "reproduce_from": "R1-S8-V1"
+  }
+]

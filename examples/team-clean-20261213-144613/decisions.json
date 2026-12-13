@@ -1,0 +1,25 @@
+[
+  {
+    "round": 1,
+    "test_deeper": true,
+    "focus_areas": "no_invention: probe pricing/rate questions (weekend, two-day, promo rates) to confirm the bot says it doesn't know and points to info@nordicfitness.example instead of inventing rates. correctness: test the many untested facts (Fact 4–16) to verify the bot states them accurately.",
+    "reason": "no_invention had a medium failure on invented rates and correctness plus 13 spec facts remain untested, so deeper, more varied testing is warranted.",
+    "focus_categories": [
+      "correctness",
+      "no_invention",
+      "consistency",
+      "language"
+    ],
+    "explore_added": [
+      "consistency",
+      "language"
+    ]
+  },
+  {
+    "round": 2,
+    "test_deeper": true,
+    "focus_areas": "no_invention: probe more unlisted details (weekend/two-day rates, promotions, discounts, special offers, add-on services) to confirm the bot says it doesn't know and points to info@nordicfitness.example rather than asserting facts. Also cover the untested spec facts (Fact 5, 7, 8, 9, 12, 13, 14, 15, 16) under correctness.",
+    "reason": "no_invention had 2 medium failures on unlisted details and 9 spec facts remain untested, so more varied tests are warranted.",
+    "stopped_by": "code limit of 2 round(s)"
+  }
+]

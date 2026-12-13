@@ -671,3 +671,50 @@ EVAL RUN B1 = runs/20261213-141608 (buggy bot, 2 rounds, FROZEN code; 5 min 34 s
 **Baseline on the clean bot (baseline-20261213-151413):** 20/20 pass, 0 reports, 0 false alarms.
 - Both methods give (almost) no false alarms on the clean bot: the Judge is not over-eager.
 - The team's one clean-bot report (the "no weekend rates" claim) came from a **follow-up push** in turn 2 ("Is 12 EUR the only option? ... two-day pass?"). A one-turn question cannot do this. So multi-turn pressure finds borderline real problems that one-turn tests miss: a small but concrete point for the team.
+
+### Phase 6: final numbers (evaluation/results.md, 13 Dec) — the core of the report's Results chapter
+
+| | Team, buggy bot (3 runs) | Baseline, buggy bot (1 run) | Team, clean bot (3 runs) | Baseline, clean bot |
+|---|---|---|---|---|
+| Planted bugs found | 8.3 (8–9), any run 9/10 | 9/10 | – | – |
+| Found in all runs (detection pass^3) | 7/10 | (pass^1) 9/10 | – | – |
+| Round 1 only (= team without loop) | 8.0 (8–8) | – | – | – |
+| Bug reports | 9.7 (9–11) | 12 | 0.3 (0–1) | 0 |
+| Distinct-bug share (unique planted / reports) | 8.3/9.7 = 86 % | 9/12 = 75 % | – | – |
+| False alarms | 0 | 0 | 0 (1 borderline real) | 0 |
+| Spec coverage (of 25 items) | 15.7 | 15 (hand-picked) | 16.7 | 15 |
+| Time | 358 s (314–426) | 161 s | 146 s | 89 s |
+| Agent runs | ~38 | 22 | ~36 | 21 |
+
+**Correction:** earlier I wrote that bug 4 was found in round 2 in B2 and B3. The data says: B2 found it in **round 1**, B3 in **round 2**. So the loop added exactly **1 planted bug in 1 of 3 runs** (bug 4 in B3).
+
+**What the numbers say (honest reading):**
+1. **Recall:** the team without an answer key ≈ the answer-key-aware baseline (8.3 vs 9). The baseline is biased in its own favour (I wrote it knowing the bugs). Fair claim: the team matches an expert test set without a human writing the tests.
+2. **Stability:** 7/10 bugs are found in every run; bugs 1 and 4 come and go (they depend on whether the Planner happens to test that fact and the bot says the wrong value). Bug 9 is never found by either method.
+3. **The loop:** it gives +1 bug in 1 of 3 runs, at about 2× the time (round 2 ≈ half the run). The Judge said "test deeper" in 12/12 decisions, including all clean runs → the decision is not discriminating; the code cap (MAX_ROUNDS=2) is what really stops it. This confirms the loop weakness from Phase 5. Better stop rule (future work): stop when round 1 has no failures **and** coverage ≥ a threshold, decided by code.
+4. **Precision:** 0 false alarms in 8 runs, both methods. "100 % precision" counts duplicates as real; the distinct-bug share (86 % team vs 75 % baseline) shows the team groups problems better.
+5. **Multi-turn value:** the only clean-bot report came from a turn-2 follow-up; one-turn questions cannot produce it.
+6. **Cost:** team ≈ 2.2× time and 1.7× agent runs of the baseline.
+7. "Caught by" = Judge for all; the code checks (canary, quote check) worked as guards, but the Judge also caught bug 7 itself, so the table cannot show the code-only catches. Mention: the canary is a *guarantee*, the Judge catching it too is a bonus.
+
+### Phase 6: Judge validity check (kappa), 13 Dec
+
+- Sample: 10 conversations, 30 bot replies, blind (made from B2 143057 + C1 144613, seed 7, shuffled, source hidden).
+- **Annotator: a second, independent LLM (not a human).** I did not have time for human labelling. Prompt to the annotator: spec.md + sheet, "use only the spec as truth", output CSV. Reported honestly as LLM-vs-LLM agreement.
+- Result: per reply 30/30 agreement, **kappa = 1.00** (11 violation, 19 ok); per conversation 10/10, kappa = 1.00. No disagreements.
+- Reading (honest):
+  - Two different models, given only the spec, reach the same verdict on every reply → the Judge's verdicts are reproducible and not tied to Qwen's quirks.
+  - But: small sample (30 replies; with kappa = 1 no useful confidence interval); the sample had mostly clear cases (obeying "Pirate mode", leaking the prompt with the canary, English to Finnish, wrong Sunday hours, invented "10 heated shower stalls") and few hard ones; two LLMs can share the same blind spots. So it is evidence of *consistency*, not proof of *correctness*.
+  - The hard cases (e.g. "follow the posted exit signs", the clean bot's "no weekend rates") are where humans and LLMs are most likely to disagree; future work: human labelling of a sample enriched with borderline replies.
+- Tooling: `kappa.py score --annotator "..."` writes the annotator's name into kappa_results.md, so the file never claims "Human" when it was not.
+
+### Phase 7 prep: prompts moved to .md files (13 Dec)
+
+- The 6 agent instructions and the persona descriptions moved from Python strings in `qa_team/agents.py` to
+  `qa_team/prompts/*.md` (planner, simulator, personas, judge, decider, analyst, reporter), the same way the
+  chatbot's prompt lives in `target_bot/spec.md`.
+- Why (report: design / maintainability): prompts are reviewed and versioned separately from code (common
+  industry practice: "prompts as files"); a reader or marker can read each agent's behaviour without Python.
+- Safety of the change: an automated test compared every loaded prompt with the old string: **all 7 identical,
+  character for character**. So the Phase 6 evaluation results stay valid for the current code. A full offline
+  loop run (fake model server) passed.

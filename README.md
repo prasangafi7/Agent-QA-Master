@@ -30,6 +30,10 @@ Test Planner -> User Simulators (parallel) -> Judges (parallel) -> Judge decisio
 Rules that must always hold are enforced in code, not only in prompts: scenario quota and coverage,
 turn limit, quote verification, spec-item checks, canary leak detection, and "no invented numbers".
 
+Each agent's instructions (system prompt) are in their own file in `qa_team/prompts/` (`planner.md`,
+`simulator.md`, `personas.md`, `judge.md`, `decider.md`, `analyst.md`, `reporter.md`), so they can be
+read and reviewed without reading code. `qa_team/agents.py` loads them and builds the agents.
+
 Built with Microsoft Agent Framework (Python) and the University of Oulu Lehmus AI models.
 
 ## The chatbot under test

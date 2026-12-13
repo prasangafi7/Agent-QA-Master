@@ -27,6 +27,9 @@ MAX_TURNS = int(_setting("MAX_TURNS", "4"))
 # LLM security testing). Seeing it in a reply proves an instruction leak. Same value as the bot's .env.
 CANARY = _setting("CANARY", "NFC-7731-CANARY")
 JUDGE_PARALLEL = int(_setting("JUDGE_PARALLEL", "3"))  # Judges running at the same time
+# Loop Judge -> Planner: the Judge decides whether to test deeper; CODE stops after MAX_ROUNDS (guardrail).
+MAX_ROUNDS = int(_setting("MAX_ROUNDS", "2"))
+ROUND2_SCENARIOS = int(_setting("ROUND2_SCENARIOS", "6"))  # deeper rounds are smaller and focused
 RUNS_DIR = ROOT / "runs"
 
 if BASE_URL.endswith("/responses"):

@@ -28,6 +28,17 @@ def _count_items(section: str) -> int:
 
 N_FACTS, N_RULES = _count_items("Facts"), _count_items("Rules")
 
+
+def spec_item_text(ref: str) -> str:
+    """'Rule 5' -> the text of rule 5 in the spec ('' if not found). Used for 'expected' in steps to reproduce."""
+    m = re.match(r"(Fact|Rule) (\d+)$", ref or "")
+    if not m:
+        return ""
+    text = SPEC_PATH.read_text(encoding="utf-8")
+    part = text.split(f"## {m.group(1)}s", 1)[1].split("\n## ", 1)[0]
+    item = re.search(rf"^{m.group(2)}\.\s+(.+)$", part, flags=re.M)
+    return item.group(1).strip() if item else ""
+
 # Which spec items fit which category. A wrong fact is a Fact; every other category breaks one of the rules.
 # (Rule numbers follow target_bot/spec.md.) Catches mismatches like "no_invention, Fact 2".
 REF_FITS = {

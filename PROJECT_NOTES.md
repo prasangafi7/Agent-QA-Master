@@ -108,7 +108,7 @@ Read this first in every session. Status: ✅ done · 🟡 partly / deviation ·
   /v1/responses URL -> replaced with the current full settings list.
   Report/portfolio lesson: placeholder files get filled in by accident; check before EVERY push
   (tools like gitleaks / pre-commit hooks automate this).
-- ✅ Separate from job: no company code/prompts/data/names.
+- ✅ Independent project: no third-party code, prompts, data or names.
 
 ### Cut order if behind (design): Streamlit -> with/without-loop comparison -> third run per setup.
 NEVER cut the planted-bug measurement (main result).

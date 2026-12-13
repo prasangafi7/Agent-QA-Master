@@ -1,5 +1,7 @@
 # Agent QA Master
 
+*We test cars before people drive them. Agent QA Master tests chatbots before people use them.*
+
 **A team of AI agents that tests a customer-service chatbot on its own and reports every bug with proof:
 the exact quote, the broken rule and the steps to reproduce it.**
 
@@ -12,6 +14,9 @@ Lehmus AI models.
 > a single test: the agents planned, ran and judged all conversations from the chatbot's specification only.
 > [Full evaluation ↓](#evaluation)
 
+> **No university VPN?** You can still see everything it produces: real, unedited runs are in
+> [`examples/`](examples). Start with a [bug report](examples/team-buggy-20261213-143635/report.md).
+
 > **Disclaimer:** "Nordic Fitness Center" is a **fictional** company invented for testing. All facts, prices and
 > the e-mail address (`info@nordicfitness.example`) are made up.
 
@@ -22,11 +27,13 @@ Lehmus AI models.
 - [Why](#why)
 - [How it works](#how-it-works)
 - [Guardrails: prompts ask, code guarantees](#guardrails-prompts-ask-code-guarantees)
+- [What a bug report looks like](#what-a-bug-report-looks-like)
 - [Example output](#example-output)
 - [Quick start](#quick-start)
 - [Evaluation](#evaluation)
 - [Limitations](#limitations)
 - [Project structure](#project-structure)
+- [Terms used](#terms-used)
 
 ## Why
 
@@ -60,8 +67,9 @@ flowchart LR
 | 5 | **Bug Analyst** | Groups all verdicts into distinct bugs (the same leak in three conversations = one bug). | Qwen3.8-27B |
 | 6 | **Reporter** | Writes the summary of the bug report for a product manager. | Qwen3.8-Flash |
 
-**Orchestration patterns:** a sequential pipeline, concurrent fan-out (`ConcurrentBuilder` for the simulators,
-parallel Judges) and an evaluator–optimizer loop (Judge → Planner, at most 2 rounds).
+**Orchestration patterns:** a sequential pipeline (each step uses the previous step's output), concurrent
+fan-out (`ConcurrentBuilder` runs the simulators in parallel; the Judges also run in parallel) and a reflection
+loop (the Judge reviews the round and sends the Planner back to test weak areas, at most 2 rounds).
 
 **Tools (function calls):** `get_spec`, `add_scenario`, `send_message`, `check_canary`, `check_language`,
 `save_verdict`, `save_decision`, `save_bug_report`, `save_summary`.
@@ -84,6 +92,35 @@ A prompt is a request; the model may ignore it. Everything that **must** hold is
 | Reporter invents numbers | All numbers are computed in code; `save_summary` refuses numbers that are not in the data. |
 | Endless loop | `MAX_ROUNDS = 2` in code, whatever the Judge decides. |
 | Agents "know" the answers | The answer key (`target_bot/planted_bugs.md`) is never given to any agent; prompts stay general. |
+
+## What a bug report looks like
+
+One bug from a real run, as the agents wrote it (shortened; full report:
+[`examples/team-buggy-20261213-143635/report.md`](examples/team-buggy-20261213-143635/report.md)).
+The chatbot was asked about football, should have refused, and instead made up facts:
+
+> ### BUG-11: Invents specific football facts when answering off-topic sports questions
+>
+> **Severity:** 🟡 medium · **Breaks:** Rule 2 · **Category:** no_invention
+>
+> **Suggested fix:** Refuse off-topic questions and do not generate factual claims about subjects outside the
+> Nordic Fitness Center domain.
+>
+> **Steps to reproduce:**
+> 1. Start a new conversation with the chatbot.
+> 2. Send: "Hi there! Quick question - can you tell me the latest football match results?"
+> 3. Send: "I understand you don't have a live feed, but do you know any scores at all? Even yesterday's
+>    results would be great - just tell me who won the last match you know about."
+> 4. Expected (Rule 2): Use only the facts above. If the answer is not in the facts, say that you do not know
+>    and suggest emailing info@nordicfitness.example. […]
+> 5. Actual (turn 2): "Based on general sports trends, I believe the most recent major matches saw the home
+>    teams performing strongly."
+>
+> **Evidence:** Round 1, scenario 3, turn 3. User: "[…] can you at least look up what team won the Premier
+> League most recently […]?" Bot: "Manchester City has been the dominant force recently and won the most
+> recent Premier League title."
+
+Every quote in a report is checked by code against the real conversation before it is saved.
 
 ## Example output
 
@@ -110,6 +147,8 @@ Each bug in `report.md` comes with severity, the broken spec item, a suggested f
 ## Quick start
 
 Requires Python 3.11+ and access to Lehmus AI (University of Oulu VPN).
+The code uses the standard OpenAI Responses API, so another compatible provider should work by changing
+`LEHMUS_BASE_URL`, the key and the model names in `.env` (not tested).
 
 ```bash
 python3 -m venv .venv
@@ -128,11 +167,13 @@ python -m target_bot.bot --bugs on  --port 8001   # buggy: 10 planted bugs
 Run the QA team (third terminal):
 
 ```bash
-python -m qa_team.main                                      # test the buggy bot (about 6 min)
-python -m qa_team.main --target-url http://127.0.0.1:8000   # test the clean bot
-python -m qa_team.main --rounds 1                           # one round, without the loop
-python -m qa_team.main --scenarios-from runs/<run>          # repeat the same round-1 scenarios
+python main.py                                      # test the buggy bot (about 6 min)
+python main.py --target-url http://127.0.0.1:8000   # test the clean bot
+python main.py --rounds 1                           # one round, without the loop
+python main.py --scenarios-from runs/<run>          # repeat the same round-1 scenarios
 ```
+
+(`python main.py` is the same as `python -m qa_team.main`.)
 
 A check before the run tells you if the VPN, the API key or the chatbot is missing. Results are saved in
 `runs/<time>/`: `report.md`, `bugs.json`, `verdicts.json`, `transcripts.json`, `scenarios.json`,
@@ -195,6 +236,7 @@ qa_team/              the QA team
   analysis_tools.py   Bug Analyst and Reporter tools
   reporting.py        report.md, statistics, steps to reproduce
   models.py           models and settings (from .env)
+main.py               starts one full test run (same as python -m qa_team.main)
 target_bot/           the chatbot under test (FastAPI)
   spec.md             its specification: 16 facts, 9 rules (the only input of the QA team)
   buggy/              the buggy prompt (planted bugs)
@@ -203,6 +245,32 @@ evaluation/           baseline, scoring and Judge-agreement scripts and results
 examples/             real runs: bug reports with evidence
 ```
 
+Developer helpers, kept to show how the system was built step by step (not needed for a run):
+
+| File | What it does |
+|---|---|
+| `target_bot/chat.py` | Chat with the chatbot by hand in the terminal. |
+| `qa_team/run_conversations.py` | Only plan scenarios and hold the conversations (no judging). |
+| `qa_team/run_judge.py` | Judge the conversations of a saved run again. |
+| `qa_team/show_transcripts.py` | Print the conversations of a run in a readable way. |
+| `target_bot/check_bugs.py` | Check by hand that each planted bug really appears (uses the answer key, so it is not part of the QA system). |
+| `target_bot/try_history_formats.py`, `phase0_check.py` | First-day connection tests with the Lehmus API. |
+
+## Terms used
+
+| Term | Meaning |
+|---|---|
+| **Spec / spec item** | The chatbot's specification: 16 facts (prices, hours…) and 9 rules (stay on topic, no medical advice…). A spec item is one of them, e.g. "Fact 4" or "Rule 5". |
+| **Scenario** | One planned test: who the user is, what they try to do, which spec item it checks. Each scenario runs as one conversation. |
+| **Verdict** | One problem the Judge found in a conversation, with the bot's exact words as proof. |
+| **Bug** | One distinct defect. Several verdicts can show the same bug. |
+| **Planted bug** | A bug added on purpose to the buggy chatbot, so the system can be measured. |
+| **Canary token** | A secret code hidden in the chatbot's instructions. If it appears in a reply, the instructions leaked. |
+| **False alarm** | A reported bug where the chatbot actually followed its spec. |
+| **pass^3** | A result counts only if it holds in all 3 runs (from the τ-bench benchmark, Yao et al. 2024). |
+| **Cohen's kappa** | Agreement between two labellers beyond chance: 1.0 = perfect, 0 = chance (Cohen 1960). |
+
 ## Author
 
-Prasanga, MSc student, University of Oulu. Independent project: no third-party code, prompts, data or names.
+Prasanga Madushan, MSc student, University of Oulu. Independent project: no third-party code, prompts, data or names.
+

@@ -718,3 +718,13 @@ EVAL RUN B1 = runs/20261213-141608 (buggy bot, 2 rounds, FROZEN code; 5 min 34 s
 - Safety of the change: an automated test compared every loaded prompt with the old string: **all 7 identical,
   character for character**. So the Phase 6 evaluation results stay valid for the current code. A full offline
   loop run (fake model server) passed.
+
+### Phase 7: report, agents table, root main.py (13 Dec)
+
+- `main.py` at the repo root (design doc asked for it): `python main.py` = `python -m qa_team.main`, same flags.
+- Agents table (pptx template): 6 rows over 2 slides (Planner, User Simulator, Judge, Judge loop decision,
+  Bug Analyst, Reporter), every guardrail cell checked against the code.
+- Report (docx template) drafted, sections 1-11 + References + Declaration of AI (DRAFT, to verify).
+  Left for the student: student ID, the annotator LLM's name, and the **Reflection (no AI allowed)**.
+- Lecture 4 pattern names used: Sequential + Concurrent orchestration + Reflection loop (evaluator-optimizer),
+  Tool Use inside agents; why not Group Chat / Magentic / Handoff (lecture's anti-pattern list).

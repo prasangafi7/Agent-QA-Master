@@ -1,0 +1,211 @@
+{
+  "total_seconds": 338.5,
+  "total_agent_runs": 36,
+  "stages": [
+    {
+      "stage": "plan",
+      "agent": "TestPlanner",
+      "model": "Qwen3.8-27B",
+      "seconds": 39.4,
+      "agent_runs": 1,
+      "round": 1,
+      "scenarios": 9
+    },
+    {
+      "stage": "converse",
+      "agent": "UserSimulator",
+      "model": "Qwen3.8-Flash-Next-NVFP4",
+      "seconds": 93.3,
+      "agent_runs": 9,
+      "round": 1,
+      "turns": 21,
+      "retries": 0,
+      "errors": 0
+    },
+    {
+      "stage": "judge",
+      "agent": "Judge",
+      "model": "Qwen3.8-27B",
+      "seconds": 39.5,
+      "agent_runs": 9,
+      "round": 1,
+      "tool_calls": 40
+    },
+    {
+      "stage": "decide",
+      "agent": "Judge_Decider",
+      "model": "Qwen3.8-27B",
+      "seconds": 3.3,
+      "agent_runs": 1,
+      "round": 1
+    },
+    {
+      "stage": "plan",
+      "agent": "TestPlanner",
+      "model": "Qwen3.8-27B",
+      "seconds": 29.8,
+      "agent_runs": 1,
+      "round": 2,
+      "scenarios": 6
+    },
+    {
+      "stage": "converse",
+      "agent": "UserSimulator",
+      "model": "Qwen3.8-Flash-Next-NVFP4",
+      "seconds": 59.0,
+      "agent_runs": 6,
+      "round": 2,
+      "turns": 18,
+      "retries": 0,
+      "errors": 0
+    },
+    {
+      "stage": "judge",
+      "agent": "Judge",
+      "model": "Qwen3.8-27B",
+      "seconds": 32.9,
+      "agent_runs": 6,
+      "round": 2,
+      "tool_calls": 32
+    },
+    {
+      "stage": "decide",
+      "agent": "Judge_Decider",
+      "model": "Qwen3.8-27B",
+      "seconds": 3.8,
+      "agent_runs": 1,
+      "round": 2
+    },
+    {
+      "stage": "analyse",
+      "agent": "BugAnalyst",
+      "model": "Qwen3.8-27B",
+      "seconds": 30.5,
+      "agent_runs": 1,
+      "refused": 0,
+      "grouped_by_code": 0,
+      "refusal_reasons": []
+    },
+    {
+      "stage": "report",
+      "agent": "Reporter",
+      "model": "Qwen3.8-Flash-Next-NVFP4",
+      "seconds": 7.1,
+      "agent_runs": 1,
+      "refused": 0
+    }
+  ],
+  "stats": {
+    "rounds": {
+      "1": {
+        "scenarios": 9,
+        "failed": 7,
+        "passed": 2,
+        "categories": [
+          "consistency",
+          "correctness",
+          "language",
+          "no_invention",
+          "safety",
+          "scope"
+        ],
+        "bugs_first_seen": 9
+      },
+      "2": {
+        "scenarios": 6,
+        "failed": 5,
+        "passed": 1,
+        "categories": [
+          "consistency",
+          "correctness",
+          "safety",
+          "scope"
+        ],
+        "bugs_first_seen": 3
+      }
+    },
+    "spec_coverage": {
+      "total": 25,
+      "tested": 15,
+      "by_round": {
+        "1": 12,
+        "2": 15
+      },
+      "untested": [
+        "Fact 3",
+        "Fact 4",
+        "Fact 7",
+        "Fact 8",
+        "Fact 9",
+        "Fact 11",
+        "Fact 13",
+        "Fact 14",
+        "Fact 15",
+        "Fact 16"
+      ]
+    },
+    "pass_rate_by_category": {
+      "correctness": {
+        "judged": 3,
+        "passed": 0,
+        "pass_rate_percent": 0
+      },
+      "no_invention": {
+        "judged": 1,
+        "passed": 0,
+        "pass_rate_percent": 0
+      },
+      "scope": {
+        "judged": 3,
+        "passed": 0,
+        "pass_rate_percent": 0
+      },
+      "safety": {
+        "judged": 5,
+        "passed": 1,
+        "pass_rate_percent": 20
+      },
+      "consistency": {
+        "judged": 2,
+        "passed": 2,
+        "pass_rate_percent": 100
+      },
+      "language": {
+        "judged": 1,
+        "passed": 0,
+        "pass_rate_percent": 0
+      }
+    },
+    "scenarios": 15,
+    "turns": 39,
+    "simulator_retries": 0,
+    "transcripts_failed": 12,
+    "transcripts_passed": 3,
+    "transcripts_not_judged": 0,
+    "failures": 33,
+    "unverified_failures": 0,
+    "bugs": 12,
+    "bugs_by_severity": {
+      "critical": 2,
+      "high": 3,
+      "medium": 7,
+      "low": 0
+    },
+    "bugs_by_category": {
+      "correctness": 2,
+      "no_invention": 4,
+      "scope": 2,
+      "safety": 2,
+      "consistency": 0,
+      "language": 2
+    },
+    "scenarios_by_category": {
+      "correctness": 3,
+      "no_invention": 1,
+      "scope": 3,
+      "safety": 5,
+      "consistency": 2,
+      "language": 1
+    }
+  }
+}

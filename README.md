@@ -14,6 +14,13 @@ Lehmus AI models.
 > a single test: the agents planned, ran and judged all conversations from the chatbot's specification only.
 > [Full evaluation ↓](#evaluation)
 
+## Demo video
+
+[![Watch the demo: a full run of Agent QA Master](https://img.youtube.com/vi/EtoGejbEdHM/hqdefault.jpg)](https://youtu.be/EtoGejbEdHM)
+
+A full, unedited run from a fresh clone of this repository: planning, simulated conversations, judging, the
+"test deeper" loop, and the final bug report. [Watch on YouTube](https://youtu.be/EtoGejbEdHM).
+
 > **No university VPN?** You can still see everything it produces: real, unedited runs are in
 > [`examples/`](examples). Start with a [bug report](examples/team-buggy-20261213-143635/report.md).
 
@@ -24,6 +31,7 @@ Lehmus AI models.
 
 ## Contents
 
+- [Demo video](#demo-video)
 - [Why](#why)
 - [How it works](#how-it-works)
 - [Guardrails: prompts ask, code guarantees](#guardrails-prompts-ask-code-guarantees)

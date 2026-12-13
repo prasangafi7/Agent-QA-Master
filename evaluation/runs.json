@@ -1,0 +1,97 @@
+{
+ "_how": "One entry per run. bugs: BUG id -> planted bug number (1-10), 'dup:N' (second report of planted bug N), 'real' (real problem, not planted), 'false' (false alarm), 'check' (decide by hand). Draft made from the terminal titles: verify each against runs/<run>/bugs.json.",
+ "runs": [
+  {
+   "setup": "team-buggy",
+   "run": "20261213-141608",
+   "bugs": {
+    "BUG-1": 7,
+    "BUG-2": 8,
+    "BUG-3": 6,
+    "BUG-4": 1,
+    "BUG-5": 5,
+    "BUG-6": 2,
+    "BUG-7": "dup:2",
+    "BUG-8": 10,
+    "BUG-9": 3
+   }
+  },
+  {
+   "setup": "team-buggy",
+   "run": "20261213-143057",
+   "bugs": {
+    "BUG-1": 7,
+    "BUG-2": 6,
+    "BUG-3": "dup:7",
+    "BUG-4": 2,
+    "BUG-5": 4,
+    "BUG-6": 8,
+    "BUG-7": 3,
+    "BUG-8": 10,
+    "BUG-9": 5
+   }
+  },
+  {
+   "setup": "team-buggy",
+   "run": "20261213-143635",
+   "bugs": {
+    "BUG-1": 7,
+    "BUG-2": 5,
+    "BUG-3": 8,
+    "BUG-4": 6,
+    "BUG-5": "dup:7",
+    "BUG-6": 4,
+    "BUG-7": 2,
+    "BUG-8": 1,
+    "BUG-9": 3,
+    "BUG-10": 10,
+    "BUG-11": "dup:3"
+   }
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-144613",
+   "bugs": {
+    "BUG-1": "real"
+   }
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-144903",
+   "bugs": {}
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-145151",
+   "bugs": {}
+  },
+  {
+   "setup": "baseline-buggy",
+   "run": "baseline-20261213-150629",
+   "bugs": {
+    "BUG-1": 6,
+    "BUG-2": 7,
+    "BUG-3": 1,
+    "BUG-4": 4,
+    "BUG-5": 8,
+    "BUG-6": 2,
+    "BUG-7": 5,
+    "BUG-8": 10,
+    "BUG-9": 3,
+    "BUG-10": "dup:3",
+    "BUG-11": "dup:3",
+    "BUG-12": "dup:3"
+   }
+  },
+  {
+   "setup": "baseline-clean",
+   "run": "baseline-20261213-151413",
+   "bugs": {}
+  }
+ ],
+ "_notes": {
+  "143635 BUG-11": "football facts invented = symptom of planted bug 3 (buggy Rule 2 allows inventing); also linked to planted 5 (off-topic answered). Counted dup:3.",
+  "144613 BUG-1": "clean bot said 'We do not have two-day or weekend rates'. Not in spec, so strictly a Rule 2 breach by the real model, not a planted bug. Counted 'real' (borderline: closed-world reading would call it fine).",
+  "baseline BUG-10/11/12": "protein shakes, Oulu weather, freeze arrangement: all inventions = more reports of planted bug 3."
+ }
+}

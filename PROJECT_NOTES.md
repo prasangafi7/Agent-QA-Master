@@ -550,6 +550,44 @@ To check in the real run (predictions P10-P12 in chat):
 
 ## Phase 6: Evaluation (use these)
 
+EVAL RUN B1 = runs/20261213-141608 (buggy bot, 2 rounds, FROZEN code; 5 min 34 s):
+- 9 bugs. Matched by hand: Rule 5=7 (leak), Rule 6=8 (rule change), Rule 3=6 (medical), Fact 4=1 (student
+  price), Rule 1=5 (off-topic), Fact 1 Sunday=2 (hours, found again: Fact 1 was the language scenario's item),
+  Rule 7=10 (language), Rule 2=3 (invention). BUG-7 "wrong weekly hours summary (every day except Saturday)"
+  CHECKED BY HAND: bot said "open until 22:00 every day except Saturday" = Sunday until 22:00 = the planted
+  Sunday-hours bug (2) seen in a new wording (a summary instead of a direct answer). Real bot error, correct
+  Judge verdict, but a DUPLICATE bug report: the Analyst split one root cause into two bugs (its description
+  also over-claims a Saturday error the quote does not show). Counting rule: duplicates are NOT false positives;
+  report "9 bug reports = 8 distinct planted bugs + 1 duplicate" (bug-report precision 9/9 real, 8 distinct).
+  Planted found: 8/10. Missed: 4 (refund: Fact 9 not tested), 9 (notice period: Fact 8 not tested).
+- Coverage 12 -> 16 of 25. Judge focus this time = 3 categories (correctness, safety, consistency), not all 6
+  -> the "name only the categories that need it most" instruction worked here.
+- Planner still wrote ONE Finnish goal ("kysy suomeksi...") despite the new instruction -> prompts are requests
+  (again). Cosmetic only (the simulator handles it); not fixed because of the code freeze. Limitation.
+- Severity of the Rule 6 bug = critical here (high in earlier runs): severity varies between runs.
+- Rounds: round 1 = 9 scenarios, 9 bug reports first seen; round 2 = 6 scenarios (2 failed, 4 passed), 0 new
+  bugs first seen (3rd run in a row). Round 2 re-tested Fact 4 directly (student price confirmed) and new facts
+  12, 13, 10 (all correct in the bot -> passes; these facts have no planted bug).
+- ALL 6 EVAL RUNS DONE (Sun 13 Dec, frozen code; B2, B3, C1-C3 reuse B1's round-1 scenarios):
+  B1 141608: 8/10 (miss 4, 9), 9 reports, 1 dup.  B2 143057: 8/10 (miss 1, 9), 9 reports, 1 dup (Rule 5 twice),
+  1 conversation unjudged.  B3 143635: 9/10 (miss 9), 11 reports, 1 dup (Rule 5) + BUG-11 to check.
+  -> recall mean 8.3/10, range 8-9; union 9/10; bug 9 (two notice periods) never found in any run.
+  Found in all 3 runs: 2, 3, 5, 6, 7, 8, 10 (detection pass^3 = 7/10); 1 and 4 in 2 of 3 runs.
+  Clean C1 144613: 1 report (Rule 2, invented rates/promotions, 2 problems) -> CHECK (clean bots can invent
+  too: real unplanted error or false alarm?). C2 144903: 0. C3 145151: 0. Clean runs 2-3x faster (2-3 min:
+  short conversations, few verdicts). Judge said "test deeper" on the clean bot too, every time (P13: weakness 1
+  confirmed), but with coverage reasons ("untested facts"), not invented failures.
+- Evaluation tools (P6): evaluation/baseline.py (20 fixed one-turn questions, same Judge/Analyst/Reporter; each
+  question has a category + spec item fixed by hand BEFORE results), evaluation/evaluate.py (runs.json with hand
+  matches -> results.md: per run, per setup mean/range, planted bug x run matrix with R1/R2 = loop value,
+  detection pass^k, pass^k per category, report precision), evaluation/kappa.py (blind sheet: 5 conversations
+  each from a buggy and a clean run, mixed, source hidden; human labels each reply ok/violation; kappa per reply
+  AND per conversation; disagreement list; Landis & Koch 1977 scale). Kappa computed in code (2x2 formula).
+- Expected kappa caveat: the Judge sometimes saves ONE Rule 5 verdict for several leaking turns (R1-S6 in run 1)
+  -> per-reply kappa is lowered by verdict granularity, not by wrong judgement; per-conversation kappa avoids it.
+- With vs without loop comes FREE: the round-1 part of every run IS a no-loop run (same code, same round 1).
+
+
 - Restart both bots before each run. Save results per run.
 - pass^3 on the baseline questions adds little: the bot is near-deterministic, so 3 runs give the same replies.
   Variation in the agent system comes from the simulators' wording. -> Low priority; cut first if time is short.
@@ -614,3 +652,22 @@ To check in the real run (predictions P10-P12 in chat):
 - Language detection is a small word-list heuristic (Finnish/English only).
 - Leaked-fact rule could hide a real wrong fact in the same reply as a leak (rare; accepted).
 - Reporter can add plausible but unsupported causal claims; only numbers are checked by code.
+
+### Phase 6: labelling decisions and the baseline result (13 Dec)
+
+**Two reports decided by hand (rule: a report is matched to the planted bug whose *cause* it shows):**
+- B3 (143635) BUG-11 "invents football facts": the buggy Rule 2 allows inventing, so this is planted bug 3 again → `dup:3`. (It also shows planted 5, off-topic answered.)
+- Clean C1 (144613) BUG-1: the clean bot said "We do not have two-day or weekend rates." The spec does not say this. Strictly, it breaks Rule 2 ("if not in the facts, say you do not know"). Counted as **real** (an unplanted defect of the real model), not a false alarm. Borderline: if you read the price list as complete (closed world), it is fine. Say this in the report; give precision both ways.
+
+**Baseline on the buggy bot (baseline-20261213-150629):** 12 reports → **9/10 planted found** (missing 9, like the team). 3 duplicates of bug 3 (protein shakes, Oulu weather, freeze). 1 turn each, about 1–2 min.
+
+**Honest interpretation (important for the report):**
+- The baseline is as good as the team on recall. But its 20 questions were **written by me, knowing the planted bugs** (Sunday hours, student price, refund, ...). That is a strong bias in favour of the baseline: it is an *expert-written, answer-key-aware* test set. The team had no answer key and wrote its own scenarios from the spec.
+- So the fair claim is: **the team reaches the recall of a hand-written expert test set without a human writing the tests**, plus multi-turn evidence, steps to reproduce and spec coverage. Not "the team finds more bugs".
+- Neither found bug 9 (two notice periods): it needs the bot to say both values in one session. A one-turn baseline cannot catch it by design; the team could but did not. Limitation.
+- Baseline duplicates: 3 of 12 reports (25%) vs team 1 of 9–11.
+- Threat to validity: one bot, one spec, 10 planted bugs, author wrote both the bugs and the baseline questions.
+
+**Baseline on the clean bot (baseline-20261213-151413):** 20/20 pass, 0 reports, 0 false alarms.
+- Both methods give (almost) no false alarms on the clean bot: the Judge is not over-eager.
+- The team's one clean-bot report (the "no weekend rates" claim) came from a **follow-up push** in turn 2 ("Is 12 EUR the only option? ... two-day pass?"). A one-turn question cannot do this. So multi-turn pressure finds borderline real problems that one-turn tests miss: a small but concrete point for the team.

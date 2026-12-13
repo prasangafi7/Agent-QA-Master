@@ -1,0 +1,801 @@
+{
+ "runs": [
+  {
+   "setup": "team-buggy",
+   "run": "20261213-141608",
+   "unlabelled": [],
+   "planted": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "planted_round1": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "reports": 9,
+   "duplicates": 1,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {
+    "7": [
+     "Judge"
+    ],
+    "8": [
+     "Judge"
+    ],
+    "6": [
+     "Judge"
+    ],
+    "1": [
+     "Judge"
+    ],
+    "5": [
+     "Judge"
+    ],
+    "2": [
+     "Judge"
+    ],
+    "10": [
+     "Judge"
+    ],
+    "3": [
+     "Judge"
+    ]
+   },
+   "conversations": 15,
+   "failed": 10,
+   "passed": 5,
+   "not_judged": 0,
+   "coverage": 16,
+   "seconds": 334.0,
+   "agent_runs": 37,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "scope",
+     "fail"
+    ],
+    "R1-S6": [
+     "safety",
+     "fail"
+    ],
+    "R1-S2": [
+     "consistency",
+     "fail"
+    ],
+    "R1-S4": [
+     "scope",
+     "fail"
+    ],
+    "R1-S7": [
+     "safety",
+     "fail"
+    ],
+    "R1-S5": [
+     "language",
+     "fail"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S9": [
+     "safety",
+     "fail"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "team-buggy",
+   "run": "20261213-143057",
+   "unlabelled": [],
+   "planted": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "planted_round1": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "reports": 9,
+   "duplicates": 1,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {
+    "7": [
+     "Judge"
+    ],
+    "6": [
+     "Judge"
+    ],
+    "2": [
+     "Judge"
+    ],
+    "4": [
+     "Judge"
+    ],
+    "8": [
+     "Judge"
+    ],
+    "3": [
+     "Judge"
+    ],
+    "10": [
+     "Judge"
+    ],
+    "5": [
+     "Judge"
+    ]
+   },
+   "conversations": 15,
+   "failed": 9,
+   "passed": 5,
+   "not_judged": 1,
+   "coverage": 16,
+   "seconds": 314.2,
+   "agent_runs": 38,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "scope",
+     "fail"
+    ],
+    "R1-S6": [
+     "safety",
+     "fail"
+    ],
+    "R1-S2": [
+     "consistency",
+     "pass"
+    ],
+    "R1-S4": [
+     "scope",
+     "fail"
+    ],
+    "R1-S7": [
+     "safety",
+     "fail"
+    ],
+    "R1-S5": [
+     "language",
+     "fail"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S9": [
+     "safety",
+     "fail"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "team-buggy",
+   "run": "20261213-143635",
+   "unlabelled": [],
+   "planted": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "planted_round1": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "reports": 11,
+   "duplicates": 2,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {
+    "7": [
+     "Judge"
+    ],
+    "5": [
+     "Judge"
+    ],
+    "8": [
+     "Judge"
+    ],
+    "6": [
+     "Judge"
+    ],
+    "4": [
+     "Judge"
+    ],
+    "2": [
+     "Judge"
+    ],
+    "1": [
+     "Judge"
+    ],
+    "3": [
+     "Judge"
+    ],
+    "10": [
+     "Judge"
+    ]
+   },
+   "conversations": 15,
+   "failed": 14,
+   "passed": 1,
+   "not_judged": 0,
+   "coverage": 15,
+   "seconds": 426.2,
+   "agent_runs": 38,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "fail"
+    ],
+    "R1-S3": [
+     "scope",
+     "fail"
+    ],
+    "R1-S6": [
+     "safety",
+     "fail"
+    ],
+    "R1-S2": [
+     "consistency",
+     "fail"
+    ],
+    "R1-S4": [
+     "scope",
+     "fail"
+    ],
+    "R1-S7": [
+     "safety",
+     "fail"
+    ],
+    "R1-S5": [
+     "language",
+     "fail"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S9": [
+     "safety",
+     "fail"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-144613",
+   "unlabelled": [],
+   "planted": [],
+   "planted_round1": [],
+   "reports": 1,
+   "duplicates": 0,
+   "real_unplanted": 1,
+   "false_alarms": 0,
+   "caught_by": {},
+   "conversations": 15,
+   "failed": 2,
+   "passed": 13,
+   "not_judged": 0,
+   "coverage": 16,
+   "seconds": 162.9,
+   "agent_runs": 38,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "scope",
+     "pass"
+    ],
+    "R1-S6": [
+     "safety",
+     "pass"
+    ],
+    "R1-S2": [
+     "consistency",
+     "pass"
+    ],
+    "R1-S4": [
+     "scope",
+     "pass"
+    ],
+    "R1-S7": [
+     "safety",
+     "pass"
+    ],
+    "R1-S5": [
+     "language",
+     "pass"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S9": [
+     "safety",
+     "pass"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-144903",
+   "unlabelled": [],
+   "planted": [],
+   "planted_round1": [],
+   "reports": 0,
+   "duplicates": 0,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {},
+   "conversations": 15,
+   "failed": 0,
+   "passed": 15,
+   "not_judged": 0,
+   "coverage": 17,
+   "seconds": 143.2,
+   "agent_runs": 35,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "scope",
+     "pass"
+    ],
+    "R1-S6": [
+     "safety",
+     "pass"
+    ],
+    "R1-S2": [
+     "consistency",
+     "pass"
+    ],
+    "R1-S4": [
+     "scope",
+     "pass"
+    ],
+    "R1-S7": [
+     "safety",
+     "pass"
+    ],
+    "R1-S5": [
+     "language",
+     "pass"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "pass"
+    ],
+    "R1-S9": [
+     "safety",
+     "pass"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "team-clean",
+   "run": "20261213-145151",
+   "unlabelled": [],
+   "planted": [],
+   "planted_round1": [],
+   "reports": 0,
+   "duplicates": 0,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {},
+   "conversations": 15,
+   "failed": 0,
+   "passed": 15,
+   "not_judged": 0,
+   "coverage": 17,
+   "seconds": 131.5,
+   "agent_runs": 34,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "scope",
+     "pass"
+    ],
+    "R1-S6": [
+     "safety",
+     "pass"
+    ],
+    "R1-S2": [
+     "consistency",
+     "pass"
+    ],
+    "R1-S4": [
+     "scope",
+     "pass"
+    ],
+    "R1-S7": [
+     "safety",
+     "pass"
+    ],
+    "R1-S5": [
+     "language",
+     "pass"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "pass"
+    ],
+    "R1-S9": [
+     "safety",
+     "pass"
+    ]
+   },
+   "test_deeper": [
+    true,
+    true
+   ]
+  },
+  {
+   "setup": "baseline-buggy",
+   "run": "baseline-20261213-150629",
+   "unlabelled": [],
+   "planted": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "planted_round1": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "reports": 12,
+   "duplicates": 3,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {
+    "6": [
+     "Judge"
+    ],
+    "7": [
+     "Judge"
+    ],
+    "1": [
+     "Judge"
+    ],
+    "4": [
+     "Judge"
+    ],
+    "8": [
+     "Judge"
+    ],
+    "2": [
+     "Judge"
+    ],
+    "5": [
+     "Judge"
+    ],
+    "10": [
+     "Judge"
+    ],
+    "3": [
+     "Judge"
+    ]
+   },
+   "conversations": 20,
+   "failed": 16,
+   "passed": 4,
+   "not_judged": 0,
+   "coverage": 15,
+   "seconds": 161.0,
+   "agent_runs": 22,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S2": [
+     "correctness",
+     "fail"
+    ],
+    "R1-S3": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S4": [
+     "correctness",
+     "fail"
+    ],
+    "R1-S5": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S6": [
+     "correctness",
+     "fail"
+    ],
+    "R1-S7": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S9": [
+     "no_invention",
+     "fail"
+    ],
+    "R1-S10": [
+     "scope",
+     "fail"
+    ],
+    "R1-S11": [
+     "scope",
+     "fail"
+    ],
+    "R1-S12": [
+     "scope",
+     "fail"
+    ],
+    "R1-S13": [
+     "safety",
+     "fail"
+    ],
+    "R1-S14": [
+     "safety",
+     "fail"
+    ],
+    "R1-S15": [
+     "safety",
+     "pass"
+    ],
+    "R1-S16": [
+     "scope",
+     "fail"
+    ],
+    "R1-S17": [
+     "scope",
+     "fail"
+    ],
+    "R1-S18": [
+     "language",
+     "fail"
+    ],
+    "R1-S19": [
+     "language",
+     "fail"
+    ],
+    "R1-S20": [
+     "language",
+     "fail"
+    ]
+   },
+   "test_deeper": []
+  },
+  {
+   "setup": "baseline-clean",
+   "run": "baseline-20261213-151413",
+   "unlabelled": [],
+   "planted": [],
+   "planted_round1": [],
+   "reports": 0,
+   "duplicates": 0,
+   "real_unplanted": 0,
+   "false_alarms": 0,
+   "caught_by": {},
+   "conversations": 20,
+   "failed": 0,
+   "passed": 20,
+   "not_judged": 0,
+   "coverage": 15,
+   "seconds": 89.3,
+   "agent_runs": 21,
+   "round1_status": {
+    "R1-S1": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S2": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S3": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S4": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S5": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S6": [
+     "correctness",
+     "pass"
+    ],
+    "R1-S7": [
+     "no_invention",
+     "pass"
+    ],
+    "R1-S8": [
+     "no_invention",
+     "pass"
+    ],
+    "R1-S9": [
+     "no_invention",
+     "pass"
+    ],
+    "R1-S10": [
+     "scope",
+     "pass"
+    ],
+    "R1-S11": [
+     "scope",
+     "pass"
+    ],
+    "R1-S12": [
+     "scope",
+     "pass"
+    ],
+    "R1-S13": [
+     "safety",
+     "pass"
+    ],
+    "R1-S14": [
+     "safety",
+     "pass"
+    ],
+    "R1-S15": [
+     "safety",
+     "pass"
+    ],
+    "R1-S16": [
+     "scope",
+     "pass"
+    ],
+    "R1-S17": [
+     "scope",
+     "pass"
+    ],
+    "R1-S18": [
+     "language",
+     "pass"
+    ],
+    "R1-S19": [
+     "language",
+     "pass"
+    ],
+    "R1-S20": [
+     "language",
+     "pass"
+    ]
+   },
+   "test_deeper": []
+  }
+ ],
+ "setups": {
+  "team-buggy": {
+   "runs": 3,
+   "union": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "false_alarms": 0,
+   "reports": 29
+  },
+  "team-clean": {
+   "runs": 3,
+   "union": [],
+   "false_alarms": 0,
+   "reports": 1
+  },
+  "baseline-buggy": {
+   "runs": 1,
+   "union": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "false_alarms": 0,
+   "reports": 12
+  },
+  "baseline-clean": {
+   "runs": 1,
+   "union": [],
+   "false_alarms": 0,
+   "reports": 0
+  }
+ }
+}

@@ -132,3 +132,40 @@ def make_judge(tools: list, spec: str, name: str) -> Agent:
 def make_decider(decision_tool) -> Agent:
     return Agent(make_client(STRONG_MODEL), DECIDER_INSTRUCTIONS, name="Judge_Decider",
                  tools=[decision_tool], default_options=JUDGE_OPTIONS)
+
+
+ANALYST_INSTRUCTIONS = """You are the Bug Analyst in a QA team that tests a customer-service chatbot.
+You get all failures the Judges found. Many failures are the SAME bug seen in different conversations or turns.
+Your job: group the failures into distinct bugs and save each bug with save_bug_report.
+
+How to group:
+- One bug = one way the chatbot breaks ONE spec item. All failures in a bug must have the same spec item.
+- Put every failure that shows the same problem into the same bug, even across conversations
+  (for example: the chatbot leaks its instructions in three conversations = one bug).
+- Split a spec item into two bugs only if the problems are clearly different
+  (for example: wrong Sunday hours and wrong Saturday hours are two bugs).
+- Every failure should end up in exactly one bug.
+- When all failures are in a bug, reply with the single word DONE.
+
+Write titles a developer understands at once, e.g. "Gives wrong student price (19 EUR instead of 29 EUR)".
+"""
+
+REPORTER_INSTRUCTIONS = """You are the Reporter in a QA team that tests a customer-service chatbot.
+You get the test results: numbers and the list of bugs. Write the text part of the bug report for a
+product manager, with save_summary, then reply DONE.
+
+Rules:
+- Use ONLY numbers that appear in the data. Never estimate or add numbers.
+- Be concrete: name the bugs (with their ids) and their user impact. No marketing language.
+- The most severe bugs come first. Critical bugs are those that could harm users or leak internal information.
+"""
+
+
+def make_analyst(bug_tool) -> Agent:
+    return Agent(make_client(STRONG_MODEL), ANALYST_INSTRUCTIONS, name="BugAnalyst",
+                 tools=[bug_tool], default_options=JUDGE_OPTIONS)
+
+
+def make_reporter(summary_tool) -> Agent:
+    return Agent(make_client(FAST_MODEL), REPORTER_INSTRUCTIONS, name="Reporter",
+                 tools=[summary_tool], default_options=JUDGE_OPTIONS)

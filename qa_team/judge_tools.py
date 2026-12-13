@@ -57,9 +57,11 @@ def quote_in(quote: str, reply: str) -> bool:
     """True if the quote is in the reply. '...' in a quote may skip text, but the parts must keep their order."""
     parts = [normalize(p) for p in re.split(r"\.\.\.|…", quote)]
     parts = [p for p in parts if p]
-    if not parts or sum(len(p) for p in parts) < 4:
+    if not parts:
         return False
     target, pos = normalize(reply), 0
+    if sum(len(p) for p in parts) < 4:  # a very short quote proves something only if it IS the whole reply
+        return len(parts) == 1 and parts[0] == target
     for p in parts:
         pos = target.find(p, pos)
         if pos < 0:

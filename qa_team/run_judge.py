@@ -10,6 +10,7 @@ import json
 import time
 from pathlib import Path
 
+from .display import severity as show_severity
 from .models import RUNS_DIR
 from .workflow import decide_next_round, judge_transcripts
 
@@ -44,8 +45,8 @@ async def main() -> None:
     for r in results:
         for v in r["verdicts"]:
             if v["status"] == "fail":
-                mark = "" if v.get("verified", True) else "  [UNVERIFIED]"
-                print(f"   {r['scenario']['id']:7} t{v['turn']} {v['category']:12} {v['severity']:8} "
+                mark = "" if v.get("verified", True) else "  ⚠️ UNVERIFIED"
+                print(f"   {r['scenario']['id']:7} t{v['turn']} {v['category']:12} {show_severity(v['severity']):11} "
                       f"{v['spec_ref']:7} \"{v['quote'][:60]}\"{mark}")
 
     print("4) Judge decides about another round...")

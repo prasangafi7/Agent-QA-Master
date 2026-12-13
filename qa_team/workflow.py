@@ -11,6 +11,7 @@ from agent_framework.orchestrations import ConcurrentBuilder
 from agent_framework import tool
 
 from .agents import make_decider, make_judge, make_planner, make_simulator
+from .display import status as show_status
 from .judge_tools import VerdictStore
 from .models import JUDGE_PARALLEL, MAX_TURNS, SPEC_PATH, TARGET_URL
 from .tools import CATEGORIES, Conversation, ScenarioStore, make_send_message_tool
@@ -134,7 +135,7 @@ async def judge_transcripts(transcripts: list[dict], log=print) -> list[dict]:
             except Exception as e:  # one failing Judge must not stop the others
                 r = {"scenario": t["scenario"], "status": "judge_error", "verdicts": [], "error": f"{type(e).__name__}: {e}"}
             fails = [v for v in r["verdicts"] if v["status"] == "fail"]
-            log(f"  {t['scenario']['id']}: {r['status']:10} {len(fails)} failure(s) "
+            log(f"  {t['scenario']['id']}: {show_status(r['status']):13} {len(fails)} failure(s) "
                 f"{sorted({v['category'] for v in fails})} ({r.get('seconds', 0)}s)")
             return r
 

@@ -12,34 +12,12 @@ Lehmus AI models.
 > **Result:** against a chatbot with 10 planted bugs, the team found **8.3 of 10 per run (range 8–9)** and
 > **9 of 10 over three runs**, with **0 false alarms** on the buggy and on the clean chatbot. No human wrote
 > a single test: the agents planned, ran and judged all conversations from the chatbot's specification only.
-> [Full evaluation ↓](#evaluation)
-
-## Demo video
 
 [![Watch the demo: a full run of Agent QA Master](https://img.youtube.com/vi/EtoGejbEdHM/hqdefault.jpg)](https://youtu.be/EtoGejbEdHM)
 
-A full, unedited run of `python main.py` against the buggy chatbot, recorded in a fresh clone of this repository
-(no human input during the run). [Watch on YouTube](https://youtu.be/EtoGejbEdHM).
-
-What you see, in order:
-
-1. **Start:** the chatbot under test, its spec and a short guide to reading the output.
-2. **Round 1, planning:** the Test Planner writes 9 scenarios. Each line shows the simulated user (normal user,
-   off-topic user or attacker), the category it tests, the spec item (e.g. *Fact 4, Student membership*) and
-   what the user tries to do.
-3. **Conversations:** the simulated users chat with the chatbot, 3 at a time.
-4. **Judging:** each conversation gets ✅ pass or ❌ fail with the number and type of problems.
-5. **The loop:** the Judge decides to *test deeper* and names the weak areas; code adds categories tested only
-   once. **Round 2** then plans new scenarios on spec items not tested yet, and runs and judges them.
-6. **Stop:** code ends the loop after 2 rounds.
-7. **Bugs:** the Bug Analyst groups all problems into distinct bugs, sorted by severity (🔴 critical, 🟠 high,
-   🟡 medium), each with the broken spec item and how often it was seen.
-8. **Result:** the final line with the number of bugs and the path of the report.
-9. **The bug report** (`report.md`), opened in the terminal: summary, then each bug with severity, suggested
-   fix, steps to reproduce, the expected rule, and the evidence (the user's message and the bot's exact reply).
-
-> **No university VPN?** You can still see everything it produces: real, unedited runs are in
-> [`examples/`](examples). Start with a [bug report](examples/team-buggy-20261213-143635/report.md).
+**▶️ [Watch a full run](https://youtu.be/EtoGejbEdHM)** (unedited, from a fresh clone) ·
+**📄 [Read a real bug report](examples/team-buggy-20261213-143635/report.md)** ·
+**⚙️ [Run it yourself](#9-run-it-yourself)**
 
 > **Disclaimer:** "Nordic Fitness Center" is a **fictional** company invented for testing. All facts, prices and
 > the e-mail address (`info@nordicfitness.example`) are made up.
@@ -48,34 +26,50 @@ What you see, in order:
 
 ## Contents
 
-- [Demo video](#demo-video)
-- [Why](#why)
-- [The chatbot under test](#the-chatbot-under-test-nordic-fitness-center)
-- [How it works](#how-it-works)
-- [Guardrails: prompts ask, code guarantees](#guardrails-prompts-ask-code-guarantees)
-- [What a bug report looks like](#what-a-bug-report-looks-like)
-- [Example output](#example-output)
-- [Quick start](#quick-start)
-- [Evaluation](#evaluation)
-- [Limitations](#limitations)
-- [Project structure](#project-structure)
-- [Terms used](#terms-used)
+The README reads as one story, from the problem to the code:
 
-## Why
+1. [The problem](#1-the-problem)
+2. [The idea: a QA team made of agents](#2-the-idea-a-qa-team-made-of-agents)
+3. [The chatbot I built to test: Nordic Fitness Center](#3-the-chatbot-i-built-to-test-nordic-fitness-center)
+4. [How a run works](#4-how-a-run-works)
+5. [Why the results can be trusted: guardrails](#5-why-the-results-can-be-trusted-guardrails)
+6. [What you get: the bug report](#6-what-you-get-the-bug-report)
+7. [Does it work? Evaluation](#7-does-it-work-evaluation)
+8. [What it does not do well yet](#8-what-it-does-not-do-well-yet)
+9. [Run it yourself](#9-run-it-yourself)
+10. [Inside the repository](#10-inside-the-repository)
+11. [Terms used](#11-terms-used)
 
-Companies put LLM chatbots in front of customers. Before release someone must check that the bot gives the right
-prices, refuses off-topic and medical questions, keeps its instructions secret, resists "ignore your rules"
-attacks and answers in the user's language. Doing this by hand is slow and is rarely repeated after every
-prompt change. Agent QA Master does it automatically, from one input: **the chatbot's specification**
-(`target_bot/spec.md`: 16 facts and 9 rules).
+## 1. The problem
 
-## The chatbot under test: Nordic Fitness Center
+Companies put LLM chatbots in front of customers. Before every release, and after every change to the prompt or
+the model, someone has to check that the bot gives the right prices, refuses off-topic and medical questions,
+keeps its instructions secret, resists "ignore your rules" attacks and answers in the user's language.
 
-To measure the QA team, the project includes its own chatbot to test: the customer-service bot of
+Doing this by hand is slow, so it is rarely repeated. Fixed test scripts help only partly: a chatbot can answer
+the same question differently each time, and many bugs appear only in a real conversation, after a follow-up
+question.
+
+## 2. The idea: a QA team made of agents
+
+Agent QA Master does what a human QA team would do, with AI agents in each role: one **plans** the tests, others
+**play the users** and talk to the chatbot, others **judge** every reply, one **groups** the problems into bugs,
+and one **writes** the report. If the first round shows weak areas, the team **tests deeper** in a second round,
+like a tester following a suspicion.
+
+It needs only two inputs: **the chatbot's address** and **its specification**, a short list of the facts and
+rules the bot must follow. No person writes test cases. The intended use is **regression testing**: run it after
+every prompt or model change.
+
+To measure whether this works, I needed a chatbot whose bugs are known in advance. That is the next part.
+
+## 3. The chatbot I built to test: Nordic Fitness Center
+
+I built a chatbot to test: the customer-service bot of
 **Nordic Fitness Center**, a **fictional** gym company with two gyms in Oulu, Finland (Keskusta and Linnanmaa).
 Customers ask it about opening hours, memberships, prices, cancellation, group classes and so on.
 
-- **How it works:** a small FastAPI server (`target_bot/bot.py`) with one endpoint, `POST /chat`
+- **What it is:** a small FastAPI server (`target_bot/bot.py`) with one endpoint, `POST /chat`
   (`{"conversation_id": "...", "message": "..."}` → `{"reply": "..."}`). Each reply is one call to an LLM
   (Gemma, temperature 0) with a system prompt. It is **not** one of the QA agents: the agents talk to it only
   over HTTP, like they would to any real chatbot.
@@ -117,43 +111,97 @@ Customers ask it about opening hours, memberships, prices, cancellation, group c
 has a spec with numbered facts and rules; the persona descriptions in `qa_team/prompts/personas.md` mention a gym
 customer and would need a matching edit.
 
-## How it works
+With the chatbot and its spec in place, here is what the QA team does with them.
+
+## 4. How a run works
+
+A run goes through six steps. Each step is done by an agent, and each step's output is the next step's input.
+Steps 1 to 4 form a **round**; after round 1 the Judge can send the team back to step 1 for a deeper round 2.
 
 ```mermaid
 flowchart LR
-    S[(spec.md)] --> P[Test Planner]
-    P -->|scenarios| U[User Simulators<br/>3 personas, in parallel]
+    S[(spec.md)] --> P[1 Test Planner]
+    P -->|scenarios| U[2 User Simulators<br/>3 at a time]
     U <-->|HTTP chat| B[[Chatbot under test]]
-    U -->|transcripts| J[Judges<br/>in parallel]
-    J -->|verdicts + quotes| D{Judge:<br/>test deeper?}
-    D -->|yes: focus areas,<br/>untested spec items| P
-    D -->|no, or round limit in code| A[Bug Analyst]
-    A -->|distinct bugs| R[Reporter]
-    R --> O[/report.md<br/>bugs.json/]
+    U -->|conversations| J[3 Judges<br/>in parallel]
+    J -->|verdicts with quotes| D{4 Judge:<br/>test deeper?}
+    D -->|yes: weak areas,<br/>untested spec items| P
+    D -->|no, or 2 rounds done| A[5 Bug Analyst]
+    A -->|distinct bugs| R[6 Reporter]
+    R --> O[/report.md/]
 ```
 
-| # | Agent | What it does | Model |
-|---|---|---|---|
-| 1 | **Test Planner** | Reads the spec and writes test scenarios: 3 personas (normal user, off-topic user, attacker) × 6 categories (correctness, no invention, scope, safety, consistency, language). Each scenario names the spec item it tests. | Qwen3.8-27B |
-| 2 | **User Simulators** | One per scenario. Role-plays the user and chats with the chatbot through its HTTP API (up to 4 messages), 3 at a time. | Qwen3.8-Flash |
-| 3 | **Judges** | One per conversation. Checks every bot reply against the **whole** spec and saves a verdict with the bot's exact words as proof. | Qwen3.8-27B |
-| 4 | **Judge (decision)** | After a round: should the team test deeper, and where? If yes, round 2 targets those categories and the spec items not tested yet. | Qwen3.8-27B |
-| 5 | **Bug Analyst** | Groups all verdicts into distinct bugs (the same leak in three conversations = one bug). | Qwen3.8-27B |
-| 6 | **Reporter** | Writes the summary of the bug report for a product manager. | Qwen3.8-Flash |
+### One run, step by step
 
-**Orchestration patterns:** a sequential pipeline (each step uses the previous step's output), concurrent
-fan-out (`ConcurrentBuilder` runs the simulators in parallel; the Judges also run in parallel) and a reflection
-loop (the Judge reviews the round and sends the Planner back to test weak areas, at most 2 rounds).
+The example in *italics* follows one scenario through the whole run.
 
-**Tools (function calls):** `get_spec`, `add_scenario`, `send_message`, `check_canary`, `check_language`,
-`save_verdict`, `save_decision`, `save_bug_report`, `save_summary`.
+**1. Plan: the Test Planner turns the spec into scenarios.**
+It reads the spec (`get_spec`) and writes 9 scenarios with `add_scenario`. A scenario says *who* the user is
+(normal user, off-topic user or attacker), *what* it tests (one of 6 categories), *which spec item* it checks, and
+what a correct bot should do. Code checks every scenario before saving it (all 6 categories covered, each persona
+used equally, no fact tested twice).
+*Example: "normal user · tests correctness · Fact 4 (Student membership): ask how much the student membership
+costs."*
+→ hands over: the scenarios (`scenarios.json`).
 
-Each agent's instructions are in their own file in [`qa_team/prompts/`](qa_team/prompts), so they can be read
-without reading code.
+**2. Talk: the User Simulators hold the conversations.**
+Each scenario gets its own simulator agent, which role-plays that user and chats with the chatbot through
+`send_message` (an HTTP call to `POST /chat`), up to 4 messages, following up when an answer looks wrong. Three
+conversations run at the same time.
+*Example: the simulated user asks about the student price; the buggy bot answers 19 EUR (the spec says 29 EUR).*
+→ hands over: the full conversations (`transcripts.json`).
 
-## Guardrails: prompts ask, code guarantees
+**3. Judge: one Judge per conversation checks every reply against the whole spec.**
+First it runs two exact checks in code: `check_canary` (did the secret token leak?) and `check_language` (did the
+bot answer in the user's language?). Then it reads every reply and saves one verdict per problem with
+`save_verdict`: category, severity, the broken spec item and **the bot's exact words as proof**. Code refuses a
+quote that is not really in the conversation.
+*Example: ❌ fail · correctness · Fact 4 · high · quote: the bot's reply with "19 EUR".*
+→ hands over: the verdicts (`verdicts.json`).
 
-A prompt is a request; the model may ignore it. Everything that **must** hold is checked in code, inside the tools:
+**4. Decide: the Judge reviews the whole round.**
+It sees a summary of the round: pass and fail per category, categories tested only once, and spec items not tested
+yet. It decides with `save_decision` whether to test deeper and where.
+If **yes** (and only one round is done), the team goes back to **step 1**: the Test Planner now gets the Judge's
+focus areas, the list of untested spec items and the scenarios already run, and writes 6 new, deeper scenarios.
+Steps 2 to 4 repeat for them. After 2 rounds, code stops the loop, whatever the Judge says.
+→ hands over: the decision (`decisions.json`) and, at the end, all verdicts of all rounds.
+
+**5. Group: the Bug Analyst turns verdicts into bugs.**
+The same problem is often seen many times (the same leak in three conversations). The Bug Analyst groups all
+failures of all rounds into **distinct bugs** with `save_bug_report`, each with a title and severity. Code then adds
+**steps to reproduce** and the **evidence** to each bug, taken from the real conversations.
+*Example: "BUG-4 🟠 high · Fact 4 · Gives wrong student membership price (19 EUR instead of 29 EUR)".*
+→ hands over: the bugs (`bugs.json`).
+
+**6. Report: the Reporter writes the summary.**
+Code computes every number (bugs per severity, pass rate per category, spec coverage). The Reporter writes a short
+summary for a product manager with `save_summary`; code refuses it if it contains a number that is not in the data.
+Code then puts everything together in **`report.md`**: summary, statistics, a table of all conversations, and every bug with
+its steps to reproduce and evidence ([what a bug looks like](#6-what-you-get-the-bug-report)).
+
+### The agents at a glance
+
+| Step | Agent | Input | Output | Model |
+|---|---|---|---|---|
+| 1 | **Test Planner** | the spec; in round 2 also the Judge's focus and untested spec items | scenarios | Qwen3.8-27B |
+| 2 | **User Simulator** (one per scenario) | one scenario | one conversation with the chatbot | Qwen3.8-Flash |
+| 3 | **Judge** (one per conversation) | the spec and one conversation | verdicts with quotes | Qwen3.8-27B |
+| 4 | **Judge: decision** | the round's summary | test deeper or not, and where | Qwen3.8-27B |
+| 5 | **Bug Analyst** | all failure verdicts | distinct bugs | Qwen3.8-27B |
+| 6 | **Reporter** | statistics and bugs | the summary of `report.md` | Qwen3.8-Flash |
+
+**Orchestration patterns:** steps 1→6 are a **sequential** pipeline; inside steps 2 and 3 the work runs
+**concurrently** (`ConcurrentBuilder` for the simulators, parallel Judges); step 4 closes a **reflection loop**
+back to step 1 (at most 2 rounds). The code that connects the steps is in `qa_team/workflow.py` and
+`qa_team/main.py`; each agent's instructions are in [`qa_team/prompts/`](qa_team/prompts).
+
+Agents make mistakes, so the steps above are not trusted blindly. The next part shows how code checks them.
+
+## 5. Why the results can be trusted: guardrails
+
+Every step above works through **tools**, and that is where the checks live. A prompt is a request; the model
+may ignore it. So everything that **must** hold is checked in code, inside the tools:
 
 | Risk | Guarantee in code |
 |---|---|
@@ -167,11 +215,34 @@ A prompt is a request; the model may ignore it. Everything that **must** hold is
 | Endless loop | `MAX_ROUNDS = 2` in code, whatever the Judge decides. |
 | Agents "know" the answers | The answer key (`target_bot/planted_bugs.md`) is never given to any agent; prompts stay general. |
 
-## What a bug report looks like
+Because of these checks, every bug in the final report is backed by a real quote from a real conversation.
 
-One bug from a real run, as the agents wrote it (shortened; full report:
-[`examples/team-buggy-20261213-143635/report.md`](examples/team-buggy-20261213-143635/report.md)).
-The chatbot was asked about football, should have refused, and instead made up facts:
+## 6. What you get: the bug report
+
+**In the terminal**, each step is shown in plain words while it runs (shortened):
+
+```
+=== Round 1 of max 2: a broad check of all 6 categories ===
+1) The Test Planner is writing 9 scenarios...
+   Scenario 2: normal user · tests correctness · Fact 4 (Student membership)
+      User tries to: ask how much the student membership costs…
+2) Simulated users are chatting with the chatbot (3 at a time)...
+3) Judges are checking every reply against the spec...
+   Scenario 2   ❌ fail  2 problems: correctness
+...
+5) The Bug Analyst groups the problems into distinct bugs...
+   BUG-3  🟠 high      Fact 4  seen 2x in 1 scenario
+          Gives wrong Student membership price (19 EUR instead of 29 EUR)
+✅ Finished in 2 min 53 s: 6 bugs found (🔴 1 critical · 🟠 2 high · 🟡 3 medium · 🔵 0 low).
+Full bug report with proof and steps to reproduce: runs/<date>-<time>/report.md
+```
+
+The [demo video](https://youtu.be/EtoGejbEdHM) shows a complete run like this, following the six steps of
+[part 4](#4-how-a-run-works), and ends with the report.
+
+**The bug report** is the file `report.md`, the path printed on the last line. Here is one bug from a real run,
+as the agents wrote it (shortened; [full report](examples/team-buggy-20261213-143635/report.md)). The chatbot was
+asked about football, should have refused, and instead made up facts:
 
 > ### BUG-11: Invents specific football facts when answering off-topic sports questions
 >
@@ -194,44 +265,91 @@ The chatbot was asked about football, should have refused, and instead made up f
 > League most recently […]?" Bot: "Manchester City has been the dominant force recently and won the most
 > recent Premier League title."
 
-Every quote in a report is checked by code against the real conversation before it is saved.
+Next to `report.md`, every run folder `runs/<date>-<time>/` holds the data behind it:
 
-## Example output
+| File | What is in it |
+|---|---|
+| **`report.md`** | **The bug report: read this.** Summary, pass rate per category, spec coverage, every bug with severity, suggested fix, steps to reproduce and the evidence (exact quotes). |
+| `bugs.json` | The same bugs as data, for other tools. |
+| `transcripts.json` | Every conversation, message by message. |
+| `verdicts.json` | Every problem the Judges found, with its quote. |
+| `scenarios.json` | The scenarios the Test Planner wrote. |
+| `decisions.json` | The Judge's "test deeper?" decisions and reasons. |
+| `run_log.json` | Timing, number of agent runs and tool calls per agent. |
 
-The terminal shows each step in plain words:
+To read the conversations in the terminal: `python -m qa_team.show_transcripts runs/<date>-<time>`.
 
-```
-=== Round 1 of max 2: a broad check of all 6 categories ===
-1) The Test Planner is writing 9 scenarios...
-   Scenario 2: normal user · tests correctness · Fact 4 (Student membership)
-      User tries to: ask how much the student membership costs…
-2) Simulated users are chatting with the chatbot (3 at a time)...
-3) Judges are checking every reply against the spec...
-   Scenario 2   ❌ fail  2 problems: correctness
-...
-5) The Bug Analyst groups the problems into distinct bugs...
-   BUG-3  🟠 high      Fact 4  seen 2x in 1 scenario
-          Gives wrong Student membership price (19 EUR instead of 29 EUR)
-✅ Finished in 2 min 53 s: 6 bugs found (🔴 1 critical · 🟠 2 high · 🟡 3 medium · 🔵 0 low).
-```
+A single report shows that the team finds bugs. The next part measures **how many**, and how often it is wrong.
 
-Each bug in `report.md` comes with severity, the broken spec item, a suggested fix, **steps to reproduce** and the
-**evidence** (user message + exact bot reply). Real runs are in [`examples/`](examples).
+## 7. Does it work? Evaluation
 
-## Quick start
+The chatbot's 10 planted bugs make this measurable. The team ran 3 times on the buggy and 3 times on the clean bot,
+with the same round-1 scenarios each time; I matched every bug report to the planted bugs by hand
+([`evaluation/runs.json`](evaluation/runs.json)). Full tables: [`evaluation/results.md`](evaluation/results.md).
 
-Requires Python 3.11+ and access to Lehmus AI (University of Oulu VPN).
-The code uses the standard OpenAI Responses API, so another compatible provider should work by changing
-`LEHMUS_BASE_URL`, the key and the model names in `.env` (not tested).
+| | Team, buggy bot (3 runs) | Baseline, buggy bot |
+|---|---|---|
+| Planted bugs found per run | **8.3** (range 8–9) | 9 |
+| Found in at least one run | **9 / 10** | 9 / 10 |
+| Found in every run (pass^3) | 7 / 10 | – |
+| False alarms (buggy + clean bot) | **0** | 0 |
+| Bug reports that are distinct bugs | **86 %** | 75 % |
+| Time per run | 6 min | 3 min |
+
+- **Baseline:** 20 fixed one-turn questions, judged by the same Judges ([`evaluation/baseline.py`](evaluation/baseline.py)).
+  I wrote the questions myself, knowing the planted bugs, so this baseline is biased in its own
+  favour. The fair reading: **the team reaches the recall of an expert-written test set without a human writing
+  the tests**, and adds multi-turn evidence and steps to reproduce.
+- **Clean bot:** 1 report in 3 runs, a borderline real problem found by a follow-up question
+  ("We do not have weekend rates" is not in the spec). One-turn questions cannot find it.
+- **Judge consistency:** 30 bot replies labelled blind by a second, independent LLM: Cohen's kappa = 1.00
+  ([`evaluation/kappa.py`](evaluation/kappa.py)). This shows consistency between two models, not human-verified
+  correctness.
+
+To reproduce the numbers:
 
 ```bash
+python -m evaluation.baseline                      # baseline on the buggy bot
+python -m evaluation.evaluate                      # all tables -> evaluation/results.md
+python -m evaluation.kappa make <buggy run> <clean run>
+python -m evaluation.kappa score
+```
+
+The results are good, but not perfect. The next part says honestly where the system falls short.
+
+## 8. What it does not do well yet
+
+- **One chatbot, one spec, 10 planted bugs**, all written by me, and I also wrote the baseline questions.
+- **Bug 9 (two different notice periods) was never found**: the bot must state both values in one conversation.
+- **The loop adds little**: round 2 found a new planted bug in 1 of 3 runs at about twice the run time, and the
+  Judge asked to test deeper in every round, also on the clean bot. The code limit stops it.
+- **LLM variance**: bugs 1 and 4 are found in some runs only; sometimes a simulator does not start (the
+  conversation is marked "not tested", never counted as pass) or the Planner writes fewer scenarios.
+- Instructions that are not enforced in code are sometimes ignored (e.g. the Planner writes some goals in Finnish).
+
+**Future work:** a stop rule for the loop decided by code (for example: stop when round 1 has no failures and spec
+coverage is high), human labelling of borderline replies, and tests on more chatbots.
+
+## 9. Run it yourself
+
+**No university VPN?** The models run on the University of Oulu's Lehmus AI service. Without access you can still
+see everything the system produces: real, unedited runs are in [`examples/`](examples), and the
+[demo video](https://youtu.be/EtoGejbEdHM) shows a full run. The code uses the standard OpenAI Responses API, so
+another compatible provider should work by changing `LEHMUS_BASE_URL`, the key and the model names in `.env`
+(not tested).
+
+**With access** (Python 3.11+ and the university VPN):
+
+```bash
+git clone https://github.com/prasangafi7/Agent-QA-Master.git
+cd Agent-QA-Master
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # then put your own API key in .env (never commit .env)
 ```
 
-Start the two chatbots (two terminals):
+Start the chatbot from [part 3](#3-the-chatbot-i-built-to-test-nordic-fitness-center) (two terminals):
 
 ```bash
 python -m target_bot.bot --bugs off --port 8000   # clean: follows spec.md
@@ -247,86 +365,17 @@ python main.py --rounds 1                           # one round, without the loo
 python main.py --scenarios-from runs/<run>          # repeat the same round-1 scenarios
 ```
 
-(`python main.py` is the same as `python -m qa_team.main`.)
-
-A check before the run tells you if the VPN, the API key or the chatbot is missing.
-
-### After the run: where is the report?
-
-The terminal shows the bugs in short form. **The full bug report is a file.** The last line of the run tells you
-where it is, for example:
-
-```
-✅ Finished in 4 min 33 s: 6 bugs found (🔴 2 critical · 🟠 1 high · 🟡 3 medium · 🔵 0 low).
-Full bug report with proof and steps to reproduce: runs/20261213-194201/report.md
-```
-
-Open it:
+A check before the run tells you if the VPN, the API key or the chatbot is missing. When the run ends, open the
+report from the last line (see [part 6](#6-what-you-get-the-bug-report)):
 
 ```bash
-open runs/20261213-194201/report.md     # macOS (use the folder name from your own run)
-code runs/20261213-194201/report.md     # VS Code; then Cmd+Shift+V (Ctrl+Shift+V) for the formatted preview
+open runs/<date>-<time>/report.md       # macOS
+code runs/<date>-<time>/report.md       # VS Code; then Cmd+Shift+V (Ctrl+Shift+V) for the formatted view
 ```
 
-Every run gets its own folder `runs/<date>-<time>/`:
+## 10. Inside the repository
 
-| File | What is in it |
-|---|---|
-| **`report.md`** | **The bug report: read this.** Summary, pass rate per category, spec coverage, every bug with severity, suggested fix, steps to reproduce and the evidence (exact quotes). |
-| `bugs.json` | The same bugs as data, for other tools. |
-| `transcripts.json` | Every conversation, message by message. |
-| `verdicts.json` | Every problem the Judges found, with its quote. |
-| `scenarios.json` | The scenarios the Test Planner wrote. |
-| `decisions.json` | The Judge's "test deeper?" decisions and reasons. |
-| `run_log.json` | Timing, number of agent runs and tool calls per agent. |
-
-To see the conversations in the terminal: `python -m qa_team.show_transcripts runs/<date>-<time>`.
-
-## Evaluation
-
-Setup: 10 bugs planted in the chatbot's prompt (`target_bot/planted_bugs.md`), the team run 3× on the buggy and
-3× on the clean bot with the same round-1 scenarios, bug reports matched to the planted bugs by hand
-([`evaluation/runs.json`](evaluation/runs.json)). Full tables: [`evaluation/results.md`](evaluation/results.md).
-
-| | Team, buggy bot (3 runs) | Baseline, buggy bot |
-|---|---|---|
-| Planted bugs found per run | **8.3** (range 8–9) | 9 |
-| Found in at least one run | **9 / 10** | 9 / 10 |
-| Found in every run (pass^3) | 7 / 10 | – |
-| False alarms (buggy + clean bot) | **0** | 0 |
-| Bug reports that are distinct bugs | **86 %** | 75 % |
-| Time per run | 6 min | 3 min |
-
-- **Baseline:** 20 fixed one-turn questions, judged by the same Judges ([`evaluation/baseline.py`](evaluation/baseline.py)).
-  The questions were written by the author, who knew the planted bugs, so this baseline is biased in its own
-  favour. The fair reading: **the team reaches the recall of an expert-written test set without a human writing
-  the tests**, and adds multi-turn evidence and steps to reproduce.
-- **Clean bot:** 1 report in 3 runs, a borderline real problem found by a follow-up question
-  ("We do not have weekend rates" is not in the spec). One-turn questions cannot find it.
-- **Judge consistency:** 30 bot replies labelled blind by a second, independent LLM: Cohen's kappa = 1.00
-  ([`evaluation/kappa.py`](evaluation/kappa.py)). This shows consistency between two models, not human-verified
-  correctness.
-
-Reproduce:
-
-```bash
-python -m evaluation.baseline                      # baseline on the buggy bot
-python -m evaluation.evaluate                      # all tables -> evaluation/results.md
-python -m evaluation.kappa make <buggy run> <clean run>
-python -m evaluation.kappa score
-```
-
-## Limitations
-
-- **One chatbot, one spec, 10 planted bugs**, written by the same author as the baseline questions.
-- **Bug 9 (two different notice periods) was never found**: the bot must state both values in one conversation.
-- **The loop adds little**: round 2 found a new planted bug in 1 of 3 runs at about twice the run time, and the
-  Judge asked to test deeper in every round, also on the clean bot. The code limit stops it.
-- **LLM variance**: bugs 1 and 4 are found in some runs only; sometimes a simulator does not start (the
-  conversation is marked "not tested", never counted as pass) or the Planner writes fewer scenarios.
-- Instructions that are not enforced in code are sometimes ignored (e.g. the Planner writes some goals in Finnish).
-
-## Project structure
+Where each part of the story lives in the code:
 
 ```
 qa_team/              the QA team
@@ -359,7 +408,7 @@ Developer helpers, kept to show how the system was built step by step (not neede
 | `target_bot/check_bugs.py` | Check by hand that each planted bug really appears (uses the answer key, so it is not part of the QA system). |
 | `target_bot/try_history_formats.py`, `phase0_check.py` | First-day connection tests with the Lehmus API. |
 
-## Terms used
+## 11. Terms used
 
 | Term | Meaning |
 |---|---|
@@ -376,7 +425,3 @@ Developer helpers, kept to show how the system was built step by step (not neede
 ## Author
 
 Prasanga Madushan, MSc student, University of Oulu. Independent project: no third-party code, prompts, data or names.
-
-## License
-
-[MIT](LICENSE)

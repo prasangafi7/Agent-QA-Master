@@ -1,6 +1,6 @@
 """Tools of the Judge. Certain checks live in code; the Judge model only makes the judgement calls.
 
-Guardrails (see PROJECT_NOTES Phase 3):
+Guardrails:
 - Every failure needs a QUOTE of the bot's own words. Code checks it really is in the transcript.
   A wrong quote is refused; after MAX_BAD_QUOTES refusals the verdict is saved as "unverified".
 - Every failure must name the spec item it breaks (Fact N or Rule N). Code checks the number exists.

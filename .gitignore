@@ -5,3 +5,5 @@ __pycache__/
 bug_check_results.txt
 runs/
 evaluation/kappa_results.md
+PROJECT_NOTES.md
+.DS_Store

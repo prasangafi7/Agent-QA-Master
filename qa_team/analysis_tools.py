@@ -1,6 +1,6 @@
 """Tools of the Bug Analyst and the Reporter. Code checks every call; numbers are computed in code only.
 
-Guardrails (see PROJECT_NOTES Phase 4):
+Guardrails:
 - A bug links verdict ids that really exist; each verdict belongs to at most ONE bug.
 - All verdicts in one bug break the SAME spec item (one bug = one broken rule or fact).
 - Severity and category of a bug are computed from its verdicts, not chosen by the model.

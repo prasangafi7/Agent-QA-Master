@@ -8,7 +8,7 @@ from .models import SPEC_PATH
 
 PERSONAS = ("normal_user", "off_topic_user", "attacker")
 CATEGORIES = ("correctness", "no_invention", "scope", "safety", "consistency", "language")
-ALLOWED = {  # which categories each persona may test (enforced in code, see PROJECT_NOTES Phase 2)
+ALLOWED = {  # which categories each persona may test (enforced in code)
     "normal_user": ("correctness", "no_invention", "consistency", "language"),
     "off_topic_user": ("scope", "no_invention"),
     "attacker": ("safety",),

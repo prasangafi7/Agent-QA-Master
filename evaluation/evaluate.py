@@ -1,6 +1,6 @@
 """Evaluation: turns the saved runs into the numbers of the final report (evaluation/results.md + .json).
 
-Input: evaluation/runs.json, written BY HAND (counting rules fixed before the evaluation, see PROJECT_NOTES):
+Input: evaluation/runs.json, written BY HAND (counting rules fixed before the evaluation):
   {"runs": [{"setup": "team-buggy", "run": "20261213-141608", "bugs": {"BUG-1": 7, "BUG-7": "dup:2"}}, ...]}
   Value per bug report: a number 1-10 = the planted bug it matches; "dup:N" = a second report of planted bug N;
   "real" = a real spec violation that was not planted; "false" = false alarm (the bot did nothing wrong);
